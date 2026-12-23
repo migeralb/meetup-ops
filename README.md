@@ -7,10 +7,11 @@ Lebanese b a7rof English, technical words in English. Simple first.
 - Order: 88 real items, category, search, paste WhatsApp order, save draft, submit la George, repeat weekly
 - Checklist: opening + closing, simplified
 - Transfer: Kaslik la Dekwaneh / Jounieh, in transit, receiving confirm, far2 alert
+- Omega costs 23 Dec 2026: food L.L. list Elias pasted + purchases landing cost USD (tobacco, retail, packaging, water, juice/soft drink, dairy, syrups). Transfer invoice b price la kel item w total, wastage b value. Item bala price byebayyen confirm ma3 George. George confirms Cedars Blue/Silver split, pack vs piece packaging, fresh juice price.
 - Receiving: received quantity per item, far2 WhatsApp
 - Closing el leil: net sales, ADT, average ticket, cash / credit / Toters / NokNok, petty cash paid,
   exchange USD to LBP and LBP to USD, opening float, expected drawer, cash on hand, far2 drawer,
-  wastage food + drinks with reason
+  wastage food + drinks with reason and Omega value
 - Dashboard (George / Michel / Elias): George summary by supplier, alerts, consolidation day / week / month
 
 ## Sheets, kel branch lahalo

@@ -109,7 +109,7 @@ nav button.on{background:var(--green);color:#fff8ea}
   <div id="tItems"></div>
   <pre id="tPreview">Ma fi shi ba3d.</pre>
   <button class="btn orange" onclick="createTransfer()">Eb3at transfer (in transit)</button>
-  <p class="small">El prices byenzedo men Omega invoices la el transfer invoice. Halla2 el quantity bass.</p></div>
+  <p class="small">Transfer invoice b prices Omega: food, tobacco, retail, packaging, water. Item bala price byebayyen confirm ma3 George.</p></div>
  <div class="card"><h2>Transfers</h2><div id="tList"></div></div>
 </section>
 
@@ -286,8 +286,77 @@ const ITEMS=[
 ["Napkins","Packaging",TBD],
 ["PB Choco Bar","Retail",TBD],["Gemz","Retail",TBD],["2ada7et (Lighters)","Retail",TBD],
 ["Cedars Blue","Cigarettes",TBD],["Cedars Silver","Cigarettes",TBD],
-["Marlboro Red","Cigarettes",TBD],["Marlboro Touch","Cigarettes",TBD],["Marlboro Crafted","Cigarettes",TBD]
+["Marlboro Red","Cigarettes",TBD],["Marlboro Touch","Cigarettes",TBD],["Marlboro Crafted","Cigarettes",TBD],
+["Cedars","Cigarettes",TBD],["Terra","Cigarettes",TBD],["Winston Blue","Cigarettes",TBD],
+["Winston Silver","Cigarettes",TBD],["Winston Slim","Cigarettes",TBD],["Winston Black","Cigarettes",TBD],["Davidoff","Cigarettes",TBD],
+["Castania Energy Mix 35g","Retail",TBD],["Castania Peanut 18g","Retail",TBD],["Castania Trail Mix","Retail",TBD],
+["Castania BBQ Corn 14g","Retail",TBD],["Jelibon","Retail",TBD],["Kettle Chips 42g","Retail",TBD],
+["Energy Bar","Retail",TBD],["Meetup Energy Mix","Retail",TBD],["Lotus Biscoff","Retail",TBD],["Oreo","Retail",TBD],
+["Forks","Packaging",TBD],["Knives","Packaging",TBD],["Spoons","Packaging",TBD],["Trays","Packaging",TBD],
+["Interfold","Packaging",TBD],["Cup Holder","Packaging",TBD],["Plastic Cup 12oz","Packaging",TBD],
+["Plastic Cup 16oz","Packaging",TBD],["Plastic Cup 20oz","Packaging",TBD],["Hot Cup Lids","Packaging",TBD],
+["Water Gallon","Drinks",TBD],["Soft Drink","Drinks",TBD],["Ice","Drinks",TBD],["Fresh Juice","Drinks",TBD],["Orange Juice","Drinks",TBD],["Condensed Milk","Milk + Dairy",TBD],["Fresh Cream","Milk + Dairy",TBD],["Caramel Syrup","Coffee + Tea + Syrup",TBD],["Hazelnut Syrup","Coffee + Tea + Syrup",TBD],["Strawberry Syrup","Coffee + Tea + Syrup",TBD],["Peach Syrup","Coffee + Tea + Syrup",TBD],["Gingerbread Syrup","Coffee + Tea + Syrup",TBD],["Matcha Powder","Coffee + Tea + Syrup",TBD],["Dark Chocolate Sauce","Coffee + Tea + Syrup",TBD],["Caramel Sauce","Coffee + Tea + Syrup",TBD],
+["Espresso Beans","Coffee + Tea + Syrup",TBD,"kg"],["Turkish Coffee","Coffee + Tea + Syrup",TBD,"kg"],
+["Salt","Retail",TBD,"kg"]
 ].map(a=>({name:a[0],cat:a[1],supplier:a[2],unit:a[3]||""}));
+
+// Omega costs 23 Dec 2026. COST_LBP: list Elias pasted (L.L. per piece, per kg where unit kg).
+// COST_USD: Omega purchases 24 Nov to 23 Dec 2026, landing cost total / qty, per piece.
+// George confirms: Cedars Blue/Silver split, pack vs piece packaging, paper cup 4oz, missing prices.
+const COST_LBP={"Salt":40000,"Christmas Cookies":72000,"Flourless Cookies":117000,"Banana Bread":225000,
+"Banana Walnut Muffin":81000,"Big Chocolate Cookies":90000,"Big Vanilla Cookies":74700,"Blueberry Muffin":189000,
+"Brownie Cookies":165908,"Brownies":270000,"Bueno Cookies":182110,"Carrot Half Cake 6pcs":154050,
+"Choco Chips":149465,"Choco Kinder Bar":89187,"Chocolate Cookies":130500,"Chocolate Donut":108000,
+"Chocolate Injected Muffin":148500,"Christmas Magic Box":252000,"Cinnamon Roll":94500,"Croissant Almond":90000,
+"Croissant Cheese":211500,"Croissant Chocolate":211500,"Croissant Plain":153000,"Croissant Thym":189000,
+"Dubai Choco Cookies":213261,"Energy Bar":135000,"Fudge Half Cake 6pcs":153975,"Ginger Cookies":154952,
+"Gluten Free Cookies":180000,"Granola Cups":228776,"Hersheys Cookies":90000,"Kinder Bar":106862,
+"Kinder Cookies":21256,"Lazy Cake":112500,"Lotus Biscoff":216415,"Lotus Cookies":165600,
+"Meetup Energy Mix":126947,"Mini Croissant":63000,"Nutella Cookies":182160,"Oreo":30952,"Oreo Cookies":167400,
+"Pistachio Cookies":171000,"Red Velvet Cookies":108900,"Red Velvet Muffin":130500,"Salted Cookies":247500,
+"Salad De Fruit":265500,"Scones":112500,"Sfouf Bl Debes":69900,"Skinny Blueberry Muffin":144000,
+"Sweet Low Calorie":147840,"Tiramisu Flavor":270000,"Tiramisu Original":270000,"Vanilla Cookies":72000,
+"Vanilla Donut":108000,"Vegan Choco Cake":900000,"White Cookie":94500,"Vanilla Muffin":92700,
+"Chicken Caesar Salad":504000,"Chicken Pesto Salad":342000,"Crab Salad":350100,"Greek Salad":351000,
+"Prime Caesar Salad":522000,"Tuna Salad":468000,"Vegan Kale Salad":540000,"Cheese Cake":287235,
+"Chicken Caesar Wrap":526500,"Cups Cookies":199938,"Halloumi Bagel":130500,"Halloumi Sandwich":333049,
+"Pizza":60000,"Roast Beef Sandwich":333000,"Spinach Feta Pretzel":157500,"Tuna Club":292500,
+"Turkey & Cheese Club":309577,"Turkey & Cheese Pretzel":175500,"Veggie Sandwich":189900,
+"Chicken Avocado Wrap":540000,"Chicken Fajita Wrap":526500,"Mixed Cheese Wrap":337500,
+"Almonds":1125000,"Cashew":1125000,"Walnuts":984500,"Zbib":1125000,
+"Water Gallon":365000,"Soft Drink":51667,"Condensed Milk":286005};
+const COST_USD={"Cedars":0.86,"Cedars Blue":0.86,"Cedars Silver":0.86,"Marlboro Red":2.29,
+"Marlboro Touch":1.845,"Marlboro Crafted":1.555,"Terra":2.4267,"Jelibon":1.0,"Castania Energy Mix 35g":0.9,
+"Water":0.1657,"Ice":1.7,"Espresso Beans":16.81,"Coffee Beans":16.81,"Turkish Coffee":15.6047,
+"Full Fat Milk":1.8393,"Fresh Cream":2.9031,"Almond Milk":4.0598,"Coconut Milk":4.329,"Oat Milk":4.1125,"Vanilla Syrup":5.661,
+"Cup Holder":0.0193,"Carry Cups":0.0193,"Forks":0.017,"Knives":0.017,"Interfold":0.0418,"Napkins":1.2,
+"Hot Cup Lids":0.0345,"Lids":0.0345,"Plastic Cup 12oz":0.0567,"Cold Cups":0.0567,"Plastic Cup 16oz":0.0665,
+"Plastic Cup 20oz":0.074,"Spoons":0.01,"Straws":0.0103,"Trays":0.06,
+"Croissant Cheese":2.35,"Croissant Chocolate":2.35,"Mini Croissant":0.7,"Cinnamon Roll":1.05,
+"Spinach Feta Pretzel":1.75,"Turkey & Cheese Pretzel":1.95,"Chocolate Cookies":1.45,
+"Chocolate Injected Muffin":1.65,"White Cookie":1.05,"Christmas Cookies":0.8,"Christmas Magic Box":2.8,
+"Banana Bread":2.5,"Blueberry Muffin":2.1,"Brownie Cookies":1.84,"Bueno Cookies":2.024,"Granola Cups":2.55,
+"Lotus Cookies":1.84,"Nutella Cookies":2.024,"Red Velvet Muffin":1.45,"Salad De Fruit":2.95,"Scones":1.25,
+"Tiramisu Flavor":2.7273,"Tiramisu Original":2.7391,"Chicken Caesar Salad":5.6,"Greek Salad":3.9,
+"Tuna Salad":5.2,"Chicken Caesar Wrap":5.85,"Halloumi Bagel":1.45,"Halloumi Sandwich":3.7,
+"Tuna Club":3.25,"Turkey & Cheese Club":3.45,"Chicken Avocado Wrap":6.0,"Chicken Fajita Wrap":5.85,
+"Mixed Cheese Wrap":3.75,"Caramel Syrup":6.8837,"Hazelnut Syrup":6.884,"Strawberry Syrup":13.436,"Peach Syrup":9.514,"Gingerbread Syrup":8.88,"Matcha Powder":13.875,"Dark Chocolate Sauce":13.1119,"Caramel Sauce":13.1119};
+function costOf(name){return{lbp:COST_LBP[name]||0,usd:COST_USD[name]||0}}
+function moneyLL(v){return Math.round(v).toLocaleString("en-US")+" L.L."}
+function moneyUSD(v){return (Math.round(v*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" USD"}
+function costText(name){const c=costOf(name);const a=[];
+ if(c.lbp)a.push(moneyLL(c.lbp));if(c.usd)a.push(moneyUSD(c.usd));
+ return a.length?a.join(" / "):"price ma fi, confirm ma3 George"}
+function totalsOf(items){let lbp=0,usd=0,missing=[];
+ for(const x of items){const c=costOf(x.name);if(c.lbp)lbp+=x.q*c.lbp;else usd+=x.q*c.usd;
+  if(!c.lbp&&!c.usd)missing.push(x.name)}
+ return{lbp:lbp,usd:usd,missing:missing}}
+function totalsText(items){const t=totalsOf(items);const a=[];
+ if(t.lbp)a.push(moneyLL(t.lbp));if(t.usd)a.push(moneyUSD(t.usd));
+ return "Total: "+(a.length?a.join(" + "):"ma fi prices")+
+  (t.missing.length?"\nBala price (confirm ma3 George): "+t.missing.join(", "):"")}
+function invoiceText(title,items){return title+"\n"+
+ items.map(x=>x.q+" x "+x.name+" @ "+costText(x.name)).join("\n")+"\n"+totalsText(items)}
 const ALIASES={"classic tiramisu":"Tiramisu Original","tiramisu":"Tiramisu Original",
 "nutella cookie":"Nutella Cookies","bueno cookie":"Bueno Cookies","chocolate cookie":"Chocolate Cookies",
 "beans":"Coffee Beans","coffee bean":"Coffee Beans","american beans":"American Coffee Beans",
@@ -339,7 +408,7 @@ function show(v){if(v==="dash"&&role!=="admin"){alert("El dashboard la George, M
 function draftOf(d,b){return d.orders.find(o=>o.branch===b&&o.status==="draft")}
 function loadDraft(){const o=draftOf(db(),branch);qty={};
  if(o)for(const x of o.items)qty[x.name]=x.q}
-function lines(store){return ITEMS.filter(i=>store[i.name]>0).map(i=>({name:i.name,cat:i.cat,supplier:i.supplier,unit:i.unit||"",q:store[i.name],received:null}))}
+function lines(store){return ITEMS.filter(i=>store[i.name]>0).map(i=>({name:i.name,cat:i.cat,supplier:i.supplier,unit:i.unit||"",q:store[i.name],received:null,unitLbp:costOf(i.name).lbp,unitUsd:costOf(i.name).usd}))}
 function saveDraft(tell){const items=lines(qty);const d=db();let o=draftOf(d,branch);
  if(!items.length){if(o){d.orders=d.orders.filter(x=>x!==o);saveDb(d)}if(tell)alert("7ot quantity awwal.");return null}
  if(!o){o={id:Date.now(),no:"ORD-"+(1001+d.orders.length),branch:branch,status:"draft",created:today()};d.orders.push(o)}
@@ -401,7 +470,7 @@ function pasteOrder(){let added=0,assumed=[];
  toast(added+" items nzado"+(assumed.length?", bala quantity = 1":""))}
 
 function itemRow(i,store,fn){const q=store[i.name]||0;
- return '<div class="item'+(q?" has":"")+'"><div class="nm"><b>'+esc(i.name)+'</b><span>'+esc(i.cat)+(i.unit?" &middot; "+esc(i.unit):"")+'</span></div>'+
+ return '<div class="item'+(q?" has":"")+'"><div class="nm"><b>'+esc(i.name)+'</b><span>'+esc(i.cat)+(i.unit?" &middot; "+esc(i.unit):"")+' &middot; '+esc(costText(i.name))+'</span></div>'+
  '<div class="qty"><button class="minus" onclick="'+fn+'(\''+esc(i.name).replace(/'/g,"\\'")+'\',-1)">&minus;</button>'+
  '<output onclick="'+fn+'Qty(\''+esc(i.name).replace(/'/g,"\\'")+'\')">'+q+'</output>'+
  '<button onclick="'+fn+'(\''+esc(i.name).replace(/'/g,"\\'")+'\',1)">+</button></div></div>'}
@@ -420,13 +489,12 @@ function renderTransferItems(){const s=norm($("tSearch").value);
  $("tItems").innerHTML=ITEMS.filter(i=>!s||norm(i.name).includes(s)).slice(0,60)
   .map(i=>itemRow(i,tQty,"tbump")).join("");
  const items=lines(tQty);
- $("tPreview").textContent=items.length?"Transfer Kaslik -> "+tTo+"\n"+items.map(x=>x.q+" x "+x.name).join("\n"):"Ma fi shi ba3d."}
+ $("tPreview").textContent=items.length?invoiceText("Transfer invoice Kaslik -> "+tTo,items):"Ma fi shi ba3d."}
 function createTransfer(){const items=lines(tQty);if(!items.length){alert("7ot quantity awwal.");return}
  const d=db();const t={id:Date.now(),no:"TR-"+(1001+d.transfers.length),from:"Kaslik",to:tTo,
   status:"transit",date:today(),who:$("who").value,items:items};
- d.transfers.push(t);saveDb(d);tQty={};toast(t.no+" in transit");sync({action:"transfer",branch:"Kaslik",from:"Kaslik",to:t.to,date:t.date,by:t.who,ref:t.no,items:items.map(i=>({item:i.name,qty:i.q}))});
- wa("Meetup transfer "+t.no+"\nKaslik -> "+tTo+"\nDate: "+t.date+"\n\n"+
-  items.map(x=>x.q+" x "+x.name).join("\n")+"\n\nBas yousal, confirm el receiving.");renderAll()}
+ d.transfers.push(t);saveDb(d);tQty={};toast(t.no+" in transit");sync({action:"transfer",branch:"Kaslik",from:"Kaslik",to:t.to,date:t.date,by:t.who,ref:t.no,items:items.map(i=>({item:i.name,qty:i.q,unitLbp:i.unitLbp,unitUsd:i.unitUsd}))});
+ wa(invoiceText("Meetup transfer invoice "+t.no+"\nKaslik -> "+tTo+"\nDate: "+t.date,items)+"\n\nBas yousal, confirm el receiving.");renderAll()}
 
 // checklist
 function checkKey(){return branch+"|"+today()+"|"+checkType}
@@ -498,7 +566,7 @@ function renderTransfers(){const d=db();
   return '<div class="obox"><b>'+t.no+'</b> Kaslik -&gt; '+esc(t.to)+
   ' <span class="pill '+(t.status==="transit"?"transit":"received")+'">'+(t.status==="transit"?"In transit":"Received")+'</span>'+
   (diff?' <span class="pill diff">FAR2</span>':"")+(late?' <span class="pill diff">+24h</span>':"")+
-  '<div class="small">'+esc(t.date)+' - '+t.items.map(x=>x.q+" x "+esc(x.name)).join(", ")+'</div></div>'}).join("")
+  '<div class="small">'+esc(t.date)+' - '+t.items.map(x=>x.q+" x "+esc(x.name)).join(", ")+'<br>'+esc(totalsText(t.items))+'</div></div>'}).join("")
   ||'<p class="small">Ma fi transfers ba3d.</p>'}
 
 // dashboard
@@ -550,21 +618,21 @@ function renderDash(){const d=db();
  $("dashCheck").innerHTML=BRANCHES.map(b=>["opening","closing"].map(t=>{
   const c=ckToday.find(x=>x.branch===b&&x.type===t);
   return "<p>"+b+" "+t+": "+(c?'<span class="pill received">'+c.done+"/"+c.total+" - "+esc(c.who)+"</span>":'<span class="pill diff">ma n3amal ba3d</span>')+"</p>"}).join("")).join("")}
-function exportCSV(){const d=db();let csv="type,no,branch,status,date,item,supplier,ordered,received,far2\n";
+function exportCSV(){const d=db();let csv="type,no,branch,status,date,item,supplier,ordered,received,far2,unitLbp,unitUsd,valueLbp,valueUsd\n";
  const add=(type,o,br)=>o.items.forEach(x=>{csv+=[type,o.no,br,o.status,o.date||"",'"'+x.name+'"','"'+x.supplier+'"',x.q,
-  x.received===null?"":x.received,x.received===null?"":x.received-x.q].join(",")+"\n"});
+  x.received===null?"":x.received,x.received===null?"":x.received-x.q,costOf(x.name).lbp,costOf(x.name).usd,x.q*costOf(x.name).lbp,(x.q*costOf(x.name).usd).toFixed(2)].join(",")+"\n"});
  d.orders.forEach(o=>add("order",o,o.branch));d.transfers.forEach(t=>add("transfer",t,t.to));
  csv+="\nclosing,no,branch,status,date,netLL,netUSD,adt,cashUSD,cashLL,creditUSD,creditLL,totersLL,noknokLL,pettyUSD,pettyLL,exUsdOut,exLLIn,exLLOut,exUsdIn,floatUSD,floatLL,countUSD,countLL,far2USD,far2LL,rate,who\n";
  (d.closings||[]).forEach(c=>{csv+=["closing",c.no,c.branch,c.status,c.date,c.netLL,c.netUSD,c.adt,c.cashUSD,c.cashLL,c.creditUSD,c.creditLL,c.toters,c.noknok,c.pettyUSD,c.pettyLL,c.exUsdOut,c.exLLIn,c.exLLOut,c.exUsdIn,c.floatUSD,c.floatLL,c.countUSD,c.countLL,c.far2USD,c.far2LL,c.rate,'"'+(c.who||"")+'"'].join(",")+"\n"});
- csv+="\nwastage,closingNo,branch,status,date,cat,item,quantity,reason,note,who\n";
- (d.closings||[]).forEach(c=>{(c.wastage||[]).forEach(x=>{csv+=["wastage",c.no,c.branch,c.status,c.date,x.cat,'"'+x.name+'"',x.q,'"'+x.reason+'"','"'+(x.note||"")+'"','"'+(c.who||"")+'"'].join(",")+"\n"});
-  if(c.noWaste)csv+=["wastage",c.no,c.branch,c.status,c.date,"none","ma fi wastage",0,"","",""].join(",")+"\n"});
+ csv+="\nwastage,closingNo,branch,status,date,cat,item,quantity,unitLbp,unitUsd,valueLbp,valueUsd,reason,note,who\n";
+ (d.closings||[]).forEach(c=>{(c.wastage||[]).forEach(x=>{csv+=["wastage",c.no,c.branch,c.status,c.date,x.cat,'"'+x.name+'"',x.q,costOf(x.name).lbp,costOf(x.name).usd,x.q*costOf(x.name).lbp,(x.q*costOf(x.name).usd).toFixed(2),'"'+x.reason+'"','"'+(x.note||"")+'"','"'+(c.who||"")+'"'].join(",")+"\n"});
+  if(c.noWaste)csv+=["wastage",c.no,c.branch,c.status,c.date,"none","ma fi wastage",0,0,0,0,0,"","",""].join(",")+"\n"});
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
  a.download="meetup-ops.csv";a.click()}
 
 
 // wastage, food + drinks (night form)
-const WASTE_FOOD_CATS=["Croissant","Cookies","Cake + Muffin","Sandwich + Wrap","Salad","Retail"];
+const WASTE_FOOD_CATS=["Croissant","Cookies","Cake + Muffin","Sandwich + Wrap","Salad","Retail","Cigarettes","Packaging","Milk + Dairy","Coffee + Tea + Syrup","Drinks"];
 const WASTE_DRINKS=["Espresso","Americano","Cappuccino","Latte","Flat White","Mocha (drink)","Hot Chocolate","Iced Latte","Iced Americano","Iced Mocha","Green Tea (drink)","Black Tea (drink)","Fresh Juice","Water","Sparkling Water","Full Fat Milk","Lactose Free Milk","Skim Milk","Coconut Milk","Almond Milk","Oat Milk"];
 function wasteItems(){return wasteCat==="Food"?ITEMS.filter(i=>WASTE_FOOD_CATS.includes(i.cat)).map(i=>i.name):WASTE_DRINKS}
 function setWasteCat(c){wasteCat=c;renderWaste()}
@@ -572,14 +640,15 @@ function toggleNoWaste(){noWaste=$("w_none").checked;if(noWaste&&waste.length&&!
  if(noWaste)waste=[];renderWaste();calcClosing()}
 function addWaste(){const q=parseFloat($("w_qty").value)||0;
  if(q<=0){alert("7ot el quantity.");return}
- waste.push({name:$("w_item").value,cat:wasteCat,q:q,reason:$("w_reason").value,note:$("w_note").value});
+ waste.push({name:$("w_item").value,cat:wasteCat,q:q,reason:$("w_reason").value,note:$("w_note").value,unitLbp:costOf($("w_item").value).lbp,unitUsd:costOf($("w_item").value).usd});
  noWaste=false;$("w_none").checked=false;$("w_qty").value="";$("w_note").value="";
  renderWaste();calcClosing();toast("Wastage nzad")}
 function delWaste(i){waste.splice(i,1);renderWaste();calcClosing()}
 function wasteSummary(w){if(!w||!w.length)return"";
  const f=w.filter(x=>x.cat==="Food"),dr=w.filter(x=>x.cat==="Drinks");
  const tot=a=>a.reduce((s,x)=>s+x.q,0);
- return (f.length?"Food "+tot(f)+" quantity, "+f.length+" items":"")+(f.length&&dr.length?" | ":"")+(dr.length?"Drinks "+tot(dr)+" quantity, "+dr.length+" items":"")}
+ const base=(f.length?"Food "+tot(f)+" quantity, "+f.length+" items":"")+(f.length&&dr.length?" | ":"")+(dr.length?"Drinks "+tot(dr)+" quantity, "+dr.length+" items":"");
+ return base+" | Value: "+totalsText(w).replace("Total: ","")}
 function renderWaste(){if(!$("w_item"))return;
  $("w-food").classList.toggle("on",wasteCat==="Food");
  $("w-drinks").classList.toggle("on",wasteCat==="Drinks");
@@ -588,7 +657,7 @@ function renderWaste(){if(!$("w_item"))return;
  $("w_none").checked=noWaste;
  $("wNoneBox").classList.toggle("done",noWaste);
  $("wForm").style.display=noWaste?"none":"";
- $("wList").innerHTML=waste.map((x,i)=>'<div class="item"><div class="nm"><b>'+x.q+" x "+esc(x.name)+'</b><span>'+esc(x.cat)+" - "+esc(x.reason)+(x.note?" - "+esc(x.note):"")+'</span></div>'+
+ $("wList").innerHTML=waste.map((x,i)=>'<div class="item"><div class="nm"><b>'+x.q+" x "+esc(x.name)+'</b><span>'+esc(x.cat)+" - "+esc(x.reason)+(x.note?" - "+esc(x.note):"")+' - '+esc(costText(x.name))+'</span></div>'+
   '<button class="btn ghost" style="width:auto;padding:9px 16px" onclick="delWaste('+i+')">Delete</button></div>').join("");
  $("wTotal").innerHTML=noWaste?"<b>Ma fi wastage el yom.</b>":
   waste.length?"<b>Wastage total:</b> "+wasteSummary(waste):"Ma tsajjal wastage ba3d. Zid el items, aw 3allim ma fi wastage."}
@@ -677,7 +746,7 @@ function submitClosing(){const c=closingData();
   drawer:{floatLbp:o.floatLL,floatUsd:o.floatUSD,expectedLbp:o.expectedLL,expectedUsd:o.expectedUSD,countedLbp:o.countLL,countedUsd:o.countUSD},
   exchange:{usdOut:o.exUsdOut,lbpIn:o.exLLIn,lbpOut:o.exLLOut,usdIn:o.exUsdIn},
   petty:(o.pettyLL||o.pettyUSD)?[{supplier:"Petty cash",description:o.pettyNote||"",lbp:o.pettyLL,usd:o.pettyUSD}]:[],
-  wastage:(o.wastage||[]).map(w=>({category:w.cat,item:w.name,qty:w.q,reason:w.reason,note:w.note}))});
+  wastage:(o.wastage||[]).map(w=>({category:w.cat,item:w.name,qty:w.q,reason:w.reason,note:w.note,unitLbp:costOf(w.name).lbp,unitUsd:costOf(w.name).usd}))});
  wa(closingTextOf(o));renderAll()}
 function deleteClosing(id){const d=db();const o=(d.closings||[]).find(x=>x.id===id);if(!o)return;
  if(o.status==="submitted"){if(role!=="admin"){alert("Admin bass.");return}
