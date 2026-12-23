@@ -295,7 +295,7 @@ const ITEMS=[
 ["Forks","Packaging",TBD],["Knives","Packaging",TBD],["Spoons","Packaging",TBD],["Trays","Packaging",TBD],
 ["Interfold","Packaging",TBD],["Cup Holder","Packaging",TBD],["Plastic Cup 12oz","Packaging",TBD],
 ["Plastic Cup 16oz","Packaging",TBD],["Plastic Cup 20oz","Packaging",TBD],["Hot Cup Lids","Packaging",TBD],
-["Water Gallon","Drinks",TBD],["Soft Drink","Drinks",TBD],["Ice","Drinks",TBD],["Fresh Juice","Drinks",TBD],["Orange Juice","Drinks",TBD],["Condensed Milk","Milk + Dairy",TBD],["Fresh Cream","Milk + Dairy",TBD],["Caramel Syrup","Coffee + Tea + Syrup",TBD],["Hazelnut Syrup","Coffee + Tea + Syrup",TBD],["Strawberry Syrup","Coffee + Tea + Syrup",TBD],["Peach Syrup","Coffee + Tea + Syrup",TBD],["Gingerbread Syrup","Coffee + Tea + Syrup",TBD],["Matcha Powder","Coffee + Tea + Syrup",TBD],["Dark Chocolate Sauce","Coffee + Tea + Syrup",TBD],["Caramel Sauce","Coffee + Tea + Syrup",TBD],
+["Water Gallon","Drinks",TBD],["Soft Drink","Drinks",TBD],["Ice","Drinks",TBD],["Fresh Juice","Drinks",TBD],["Hot Milk","Drinks",TBD],["Orange Juice","Drinks",TBD],["Condensed Milk","Milk + Dairy",TBD],["Fresh Cream","Milk + Dairy",TBD],["Caramel Syrup","Coffee + Tea + Syrup",TBD],["Hazelnut Syrup","Coffee + Tea + Syrup",TBD],["Strawberry Syrup","Coffee + Tea + Syrup",TBD],["Peach Syrup","Coffee + Tea + Syrup",TBD],["Gingerbread Syrup","Coffee + Tea + Syrup",TBD],["Matcha Powder","Coffee + Tea + Syrup",TBD],["Dark Chocolate Sauce","Coffee + Tea + Syrup",TBD],["Caramel Sauce","Coffee + Tea + Syrup",TBD],["Caramel Light Syrup","Coffee + Tea + Syrup",TBD],["Vanilla Light Syrup","Coffee + Tea + Syrup",TBD],["Vanilla Powder","Coffee + Tea + Syrup",TBD],["Coffee Base Powder","Coffee + Tea + Syrup",TBD],["Salted Caramel Syrup","Coffee + Tea + Syrup",TBD],
 ["Espresso Beans","Coffee + Tea + Syrup",TBD,"kg"],["Turkish Coffee","Coffee + Tea + Syrup",TBD,"kg"],
 ["Salt","Retail",TBD,"kg"]
 ].map(a=>({name:a[0],cat:a[1],supplier:a[2],unit:a[3]||""}));
@@ -340,7 +340,7 @@ const COST_USD={"Cedars":0.86,"Cedars Blue":0.86,"Cedars Silver":0.86,"Marlboro 
 "Tiramisu Flavor":2.7273,"Tiramisu Original":2.7391,"Chicken Caesar Salad":5.6,"Greek Salad":3.9,
 "Tuna Salad":5.2,"Chicken Caesar Wrap":5.85,"Halloumi Bagel":1.45,"Halloumi Sandwich":3.7,
 "Tuna Club":3.25,"Turkey & Cheese Club":3.45,"Chicken Avocado Wrap":6.0,"Chicken Fajita Wrap":5.85,
-"Mixed Cheese Wrap":3.75,"Caramel Syrup":6.8837,"Hazelnut Syrup":6.884,"Strawberry Syrup":13.436,"Peach Syrup":9.514,"Gingerbread Syrup":8.88,"Matcha Powder":13.875,"Dark Chocolate Sauce":13.1119,"Caramel Sauce":13.1119};
+"Mixed Cheese Wrap":3.75,"Caramel Syrup":6.8837,"Hazelnut Syrup":6.884,"Strawberry Syrup":13.436,"Peach Syrup":9.514,"Gingerbread Syrup":8.88,"Matcha Powder":13.875,"Dark Chocolate Sauce":13.1119,"Caramel Sauce":13.1119,"Caramel Light Syrup":5.661,"Vanilla Light Syrup":5.661,"Vanilla Powder":12.21,"Coffee Base Powder":12.21};
 function costOf(name){return{lbp:COST_LBP[name]||0,usd:COST_USD[name]||0}}
 function moneyLL(v){return Math.round(v).toLocaleString("en-US")+" L.L."}
 function moneyUSD(v){return (Math.round(v*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" USD"}
@@ -633,7 +633,7 @@ function exportCSV(){const d=db();let csv="type,no,branch,status,date,item,suppl
 
 // wastage, food + drinks (night form)
 const WASTE_FOOD_CATS=["Croissant","Cookies","Cake + Muffin","Sandwich + Wrap","Salad","Retail","Cigarettes","Packaging","Milk + Dairy","Coffee + Tea + Syrup","Drinks"];
-const WASTE_DRINKS=["Espresso","Americano","Cappuccino","Latte","Flat White","Mocha (drink)","Hot Chocolate","Iced Latte","Iced Americano","Iced Mocha","Green Tea (drink)","Black Tea (drink)","Fresh Juice","Water","Sparkling Water","Full Fat Milk","Lactose Free Milk","Skim Milk","Coconut Milk","Almond Milk","Oat Milk"];
+const WASTE_DRINKS=["Espresso","Americano","Cappuccino","Latte","Flat White","Mocha (drink)","Hot Chocolate","Hot Milk","Iced Latte","Iced Americano","Iced Mocha","Green Tea (drink)","Black Tea (drink)","Fresh Juice","Water","Sparkling Water","Full Fat Milk","Lactose Free Milk","Skim Milk","Coconut Milk","Almond Milk","Oat Milk"];
 function wasteItems(){return wasteCat==="Food"?ITEMS.filter(i=>WASTE_FOOD_CATS.includes(i.cat)).map(i=>i.name):WASTE_DRINKS}
 function setWasteCat(c){wasteCat=c;renderWaste()}
 function toggleNoWaste(){noWaste=$("w_none").checked;if(noWaste&&waste.length&&!confirm("Fi wastage msajjal. Temsa7o w t2akked ma fi wastage?")){$("w_none").checked=false;noWaste=false;return}
