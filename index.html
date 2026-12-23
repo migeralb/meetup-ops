@@ -297,7 +297,7 @@ const ITEMS=[
 ["Plastic Cup 16oz","Packaging",TBD],["Plastic Cup 20oz","Packaging",TBD],["Hot Cup Lids","Packaging",TBD],
 ["Water Gallon","Drinks",TBD],["Soft Drink","Drinks",TBD],["Ice","Drinks",TBD],["Fresh Juice","Drinks",TBD],["Hot Milk","Drinks",TBD],["Orange Juice","Drinks",TBD],["Condensed Milk","Milk + Dairy",TBD],["Fresh Cream","Milk + Dairy",TBD],["Caramel Syrup","Coffee + Tea + Syrup",TBD],["Hazelnut Syrup","Coffee + Tea + Syrup",TBD],["Strawberry Syrup","Coffee + Tea + Syrup",TBD],["Peach Syrup","Coffee + Tea + Syrup",TBD],["Gingerbread Syrup","Coffee + Tea + Syrup",TBD],["Matcha Powder","Coffee + Tea + Syrup",TBD],["Dark Chocolate Sauce","Coffee + Tea + Syrup",TBD],["Caramel Sauce","Coffee + Tea + Syrup",TBD],["Caramel Light Syrup","Coffee + Tea + Syrup",TBD],["Vanilla Light Syrup","Coffee + Tea + Syrup",TBD],["Vanilla Powder","Coffee + Tea + Syrup",TBD],["Coffee Base Powder","Coffee + Tea + Syrup",TBD],["Salted Caramel Syrup","Coffee + Tea + Syrup",TBD],
 ["Espresso Beans","Coffee + Tea + Syrup",TBD,"kg"],["Turkish Coffee","Coffee + Tea + Syrup",TBD,"kg"],
-["Salt","Retail",TBD,"kg"]
+["Salt","Retail",TBD,"kg"],["Gin Basil","Alcohol",TBD,"BTL"],["Jameson 6cl","Alcohol",TBD,"BTL"],["Prosecco 12cl","Alcohol",TBD,"BTL"],["Wine Rose 12cl","Alcohol",TBD,"BTL"],["Almaza","Alcohol",TBD,"BTL"],["Black Label 6cl","Alcohol",TBD,"BTL"]
 ].map(a=>({name:a[0],cat:a[1],supplier:a[2],unit:a[3]||""}));
 
 // Omega costs 23 Dec 2026. COST_LBP: list Elias pasted (L.L. per piece, per kg where unit kg).
@@ -632,7 +632,7 @@ function exportCSV(){const d=db();let csv="type,no,branch,status,date,item,suppl
 
 
 // wastage, food + drinks (night form)
-const WASTE_FOOD_CATS=["Croissant","Cookies","Cake + Muffin","Sandwich + Wrap","Salad","Retail","Cigarettes","Packaging","Milk + Dairy","Coffee + Tea + Syrup","Drinks"];
+const WASTE_FOOD_CATS=["Croissant","Cookies","Cake + Muffin","Sandwich + Wrap","Salad","Retail","Cigarettes","Packaging","Milk + Dairy","Coffee + Tea + Syrup","Drinks","Alcohol"];
 const WASTE_DRINKS=["Espresso","Americano","Cappuccino","Latte","Flat White","Mocha (drink)","Hot Chocolate","Hot Milk","Iced Latte","Iced Americano","Iced Mocha","Green Tea (drink)","Black Tea (drink)","Fresh Juice","Water","Sparkling Water","Full Fat Milk","Lactose Free Milk","Skim Milk","Coconut Milk","Almond Milk","Oat Milk"];
 function wasteItems(){return wasteCat==="Food"?ITEMS.filter(i=>WASTE_FOOD_CATS.includes(i.cat)).map(i=>i.name):WASTE_DRINKS}
 function setWasteCat(c){wasteCat=c;renderWaste()}
