@@ -79,7 +79,7 @@ nav button.on{background:var(--green);color:#fff8ea}
  <label>Branch</label><div class="seg" id="branches"></div>
  <label>Role</label><div class="seg" id="roles">
   <button id="role-staff" onclick="setRole('staff')">Staff</button>
-  <button id="role-admin" onclick="setRole('admin')">George / Michel / Elias</button></div>
+  <button id="role-admin" onclick="setRole('admin')">George / Elie / Michel</button></div>
  <label>Esmak</label><input id="who" placeholder="Esmak hon">
 </div>
 
@@ -236,8 +236,8 @@ nav button.on{background:var(--green);color:#fff8ea}
   <button class="btn wa" onclick="wa(closingText())">Eb3at 3al WhatsApp</button>
   <p class="small">Save draft byedal la tkammel el closing. Submit byrou7 la George / Michel w byedal bayyen bel history.</p></div>
 
- <div class="card" id="corrCard"><h2>Correction la closing submitted</h2>
-  <p class="small">Eza el closing nba3at w fi ghalat bel cash on hand, ma ta3mel closing jdid. 7ot el counted el mazbout hon: el sheet byet7addas 3a nafs el closing, w el Audit Log byesajjel el adim, el jdid, min 3addal w leish. El branch howwe el mokhtar fo2.</p>
+ <div class="card hidden" id="corrCard"><h2>Correction la closing submitted</h2>
+  <p class="small"><b>Admin bass: George / Elie / Michel.</b> Staff ma fina ta3mel correction. Eza el closing nba3at w fi ghalat bel cash on hand, ma ta3mel closing jdid. 7ot el counted el mazbout hon: el sheet byet7addas 3a nafs el closing, w el Audit Log byesajjel el adim, el jdid, min 3addal w leish. El branch howwe el mokhtar fo2, w esmak fo2 lazim ykoun George aw Elie aw Michel.</p>
   <div class="grid2">
    <div><label>Date el closing</label><input type="date" id="corr_date"></div>
    <div><label>Ref (CLS-..., eza ma3rouf)</label><input id="corr_ref" placeholder="CLS-1001"></div>
@@ -249,8 +249,10 @@ nav button.on{background:var(--green);color:#fff8ea}
   </div>
   <label>Sabab el correction (lazim)</label>
   <input id="corr_reason" placeholder="Metel: ma n7at el cash on hand, el counted howwe expected + 76,000 zyede">
+  <label>Admin code (George / Elie / Michel bass)</label>
+  <input type="password" id="corr_adminCode" autocomplete="off" placeholder="Admin code">
   <div class="rowbtns">
-   <button class="btn orange" onclick="submitCorrection()">Submit correction</button>
+   <button class="btn orange" id="corr_submit" onclick="submitCorrection()">Submit correction</button>
    <button class="btn ghost" onclick="clearCorrection()">Clear</button></div>
   <p class="small">Men el history ta7t, ekbos Edit / correction 3a ayya closing submitted w byet3abba hon lahalo.</p></div>
 
@@ -437,8 +439,10 @@ $("who").oninput=()=>localStorage.setItem("mo_who",$("who").value);
 $("odate").value=today();
 
 function setRole(r){role=r;localStorage.setItem("mo_role",r);renderAll()}
+function isCorrectionAdmin(name){const first=String(name||"").trim().toLowerCase().split(/\s+/)[0];
+ return ["george","elie","elias","michel"].includes(first)}
 function setBranch(b){saveDraft(false);saveClosingDraft(false);branch=b;localStorage.setItem("mo_branch",b);loadDraft();loadClosingDraft();renderAll()}
-function show(v){if(v==="dash"&&role!=="admin"){alert("El dashboard la George, Michel w Elias bass.");return}
+function show(v){if(v==="dash"&&role!=="admin"){alert("El dashboard la George, Elie w Michel bass.");return}
  for(const s of["home","order","checklist","transfer","receiving","closing","my","dash"]){
   $("view-"+s).classList.toggle("hidden",s!==v);$("nav-"+s).classList.toggle("on",s===v)}
  window.scrollTo(0,0);renderAll()}
@@ -457,14 +461,19 @@ function deleteDraft(){if(!confirm("Temsa7 el draft?"))return;qty={};
 
 // ---- shared sheets sync (Meetup Ops live) ----
 function staffCode(){let c=localStorage.getItem("mo_code")||"";return c}
+function postPayload(payload){
+  const url=(window.MEETUP_OPS_API||"").trim();
+  if(!url)return Promise.reject(new Error("backend ma nwasal"));
+  return fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
+   .then(r=>r.json())}
 function sync(payload){
-  payload.code=staffCode();
+  if(payload.code===undefined)payload.code=staffCode();
   const url=(window.MEETUP_OPS_API||"").trim();
   if(!url){const q=JSON.parse(localStorage.getItem("mo_queue")||"[]");q.push(payload);
     localStorage.setItem("mo_queue",JSON.stringify(q));
     toast("Saved 3al telephone. Backend ba3d ma nwasal, ra7 yenba3at bas yousal el link.");return}
-  fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
-   .then(r=>r.json()).then(r=>{if(r.ok)toast("Wsoul 3al sheet ("+r.status+")");
+  postPayload(payload)
+   .then(r=>{if(r.ok)toast("Wsoul 3al sheet ("+r.status+")");
      else alert("Sheet ma 2ebel: "+r.error)})
    .catch(()=>{const q=JSON.parse(localStorage.getItem("mo_queue")||"[]");q.push(payload);
      localStorage.setItem("mo_queue",JSON.stringify(q));toast("Ma fi internet, n7afaz w byerja3 yenba3at")});
@@ -790,46 +799,58 @@ function submitClosing(){const c=closingData();
   wastage:(o.wastage||[]).map(w=>({category:w.cat,item:w.name,qty:w.q,reason:w.reason,note:w.note,unitLbp:costOf(w.name).lbp,unitUsd:costOf(w.name).usd}))});
  wa(closingTextOf(o));renderAll()}
 let editingClosingId=null;
-function editClosing(id){const o=(db().closings||[]).find(x=>x.id===id);if(!o)return;
+function editClosing(id){if(role!=="admin"){alert("Correction bass la George / Elie / Michel, bel admin code.");return}
+ const o=(db().closings||[]).find(x=>x.id===id);if(!o)return;
  editingClosingId=id;$("corr_date").value=o.date||today();$("corr_ref").value=o.no||"";
  $("corr_countUSD").value=o.countUSD||"";$("corr_countLL").value=o.countLL||"";
  $("corr_reason").value="";$("corrCard").scrollIntoView({behavior:"smooth"});
  toast("3addel el cash on hand w ekteb el sabab")}
 function clearCorrection(){editingClosingId=null;$("corr_ref").value="";$("corr_countUSD").value="";
- $("corr_countLL").value="";$("corr_reason").value="";$("corr_date").value=today()}
+ $("corr_countLL").value="";$("corr_reason").value="";$("corr_adminCode").value="";$("corr_date").value=today()}
 function submitCorrection(){
  const date=$("corr_date").value||today(),ref=$("corr_ref").value.trim(),
   newUSD=num("corr_countUSD"),newLL=num("corr_countLL"),reason=$("corr_reason").value.trim(),
-  who=$("who").value;
+  who=$("who").value.trim(),adminCode=$("corr_adminCode").value;
+ if(role!=="admin"||!isCorrectionAdmin(who)){
+  alert("Correction bass la George / Elie / Michel. Ekhtar role George / Elie / Michel w ekteb esmak fo2.");return}
+ if(!adminCode){alert("7ot el admin code. Correction bala code ma byemshi.");return}
  if(!reason){alert("Ekteb sabab el correction awwal, lal audit.");return}
  if($("corr_countUSD").value===""&&$("corr_countLL").value===""){alert("7ot el cash on hand el mazbout, USD aw L.L. aw tneneton.");return}
  if(!newUSD&&!newLL&&!confirm("El cash on hand el jdid 0. Mazbout heik?"))return;
- const d=db();d.closings=d.closings||[];
- let o=(editingClosingId&&d.closings.find(x=>x.id===editingClosingId))||
-  d.closings.find(x=>x.branch===branch&&x.date===date&&x.status==="submitted"&&(!ref||x.no===ref));
- let oldText="";
- if(o){
-  const corr={at:new Date().toISOString(),by:who,reason:reason,
-   oldUSD:o.countUSD||0,oldLL:o.countLL||0,newUSD:newUSD,newLL:newLL,
-   oldFar2USD:o.far2USD||0,oldFar2LL:o.far2LL||0};
-  o.countUSD=newUSD;o.countLL=newLL;
-  o.far2USD=Math.round((o.countUSD-(o.expectedUSD||0))*100)/100;
-  o.far2LL=Math.round(o.countLL-(o.expectedLL||0));
-  corr.newFar2USD=o.far2USD;corr.newFar2LL=o.far2LL;
-  o.corrections=(o.corrections||[]).concat([corr]);
-  o.note=(o.note?o.note+" | ":"")+"Correction cash on hand: "+reason;
-  oldText="\nEl adim: "+fmtUSD(corr.oldUSD)+" + "+fmtLL(corr.oldLL)+
-   "\nFar2 el jdid: "+fmtUSD(o.far2USD)+" / "+fmtLL(o.far2LL);
-  saveDb(d);
- }
- sync({action:"closingCorrection",branch:branch,date:date,by:who,ref:ref||(o?o.no:""),
-  reason:reason,countedUsd:newUSD,countedLbp:newLL});
- const text="Correction Meetup closing "+branch+(ref||(o&&o.no)?" "+(ref||o.no):"")+
-  "\nDate: "+date+"\nBy: "+who+
-  "\nCash on hand el mazbout: "+fmtUSD(newUSD)+" + "+fmtLL(newLL)+oldText+
-  "\nSabab: "+reason+
-  "\nEl sheet byet7addas 3a nafs el closing, w el Audit Log byesajjel el adim w el jdid.";
- clearCorrection();renderAll();wa(text)}
+ const btn=$("corr_submit");btn.disabled=true;btn.textContent="3am yenba3at...";
+ // Admin code is sent once for this correction only: never stored, never queued offline.
+ postPayload({action:"closingCorrection",branch:branch,date:date,by:who,ref:ref,
+  reason:reason,countedUsd:newUSD,countedLbp:newLL,adminCode:adminCode,code:adminCode})
+ .then(r=>{
+  if(!r.ok){alert("Correction ma n2abal: "+(r.error||"admin code ghalat")+
+   "\nMa tghayyar shi bel sheet.");return}
+  const d=db();d.closings=d.closings||[];
+  let o=(editingClosingId&&d.closings.find(x=>x.id===editingClosingId))||
+   d.closings.find(x=>x.branch===branch&&x.date===date&&x.status==="submitted"&&(!ref||x.no===ref));
+  let oldText="";
+  if(o){
+   const corr={at:new Date().toISOString(),by:who,reason:reason,
+    oldUSD:o.countUSD||0,oldLL:o.countLL||0,newUSD:newUSD,newLL:newLL,
+    oldFar2USD:o.far2USD||0,oldFar2LL:o.far2LL||0};
+   o.countUSD=newUSD;o.countLL=newLL;
+   o.far2USD=Math.round((o.countUSD-(o.expectedUSD||0))*100)/100;
+   o.far2LL=Math.round(o.countLL-(o.expectedLL||0));
+   corr.newFar2USD=o.far2USD;corr.newFar2LL=o.far2LL;
+   o.corrections=(o.corrections||[]).concat([corr]);
+   o.note=(o.note?o.note+" | ":"")+"Correction cash on hand: "+reason;
+   oldText="\nEl adim: "+fmtUSD(corr.oldUSD)+" + "+fmtLL(corr.oldLL)+
+    "\nFar2 el jdid: "+fmtUSD(o.far2USD)+" / "+fmtLL(o.far2LL);
+   saveDb(d);
+  }
+  const text="Correction Meetup closing "+branch+(ref||(o&&o.no)?" "+(ref||o.no):"")+
+   "\nDate: "+date+"\nBy: "+who+
+   "\nCash on hand el mazbout: "+fmtUSD(newUSD)+" + "+fmtLL(newLL)+oldText+
+   "\nSabab: "+reason+
+   "\nEl sheet t7addas 3a nafs el closing, w el Audit Log sajjal el adim w el jdid.";
+  toast("Correction wsoul 3al sheet");
+  clearCorrection();renderAll();wa(text)})
+ .catch(()=>alert("Correction ma wsoul 3al sheet. Ma tghayyar shi, jarreb marra tene bas ykoun fi internet."))
+ .finally(()=>{btn.disabled=false;btn.textContent="Submit correction"})}
 function deleteClosing(id){const d=db();const o=(d.closings||[]).find(x=>x.id===id);if(!o)return;
  if(o.status==="submitted"){if(role!=="admin"){alert("Admin bass.");return}
   if(prompt("Ekteb DELETE la t2akked:")!=="DELETE")return}
@@ -847,7 +868,7 @@ function renderClosingHistory(){if(!$("cHistory"))return;const d=db();
   ' | Petty '+fmtUSD(c.pettyUSD)+' + '+fmtLL(c.pettyLL)+'<br>Wastage: '+((c.wastage&&c.wastage.length)?esc(wasteSummary(c.wastage)):(c.noWaste?'ma fi wastage':'ma tsajjal'))+
   ((c.corrections&&c.corrections.length)?'<br>Correction: '+esc(c.corrections[c.corrections.length-1].reason)+' ('+esc(c.corrections[c.corrections.length-1].by||"")+')':"")+'</div>'+
   '<div class="rowbtns"><button class="btn ghost" onclick="wa(closingTextOf(db().closings.find(x=>x.id==='+c.id+')))">WhatsApp</button>'+
-  (c.status==="submitted"?'<button class="btn ghost" onclick="editClosing('+c.id+')">Edit / correction</button>':"")+
+  (c.status==="submitted"&&role==="admin"?'<button class="btn ghost" onclick="editClosing('+c.id+')">Edit / correction (admin)</button>':"")+
   '<button class="btn ghost" onclick="deleteClosing('+c.id+')">Delete'+(c.status==="submitted"?" (admin)":" draft")+'</button></div></div>'}).join("")
   :'<p class="small">Ma fi closing ba3d.</p>'}
 
@@ -896,6 +917,7 @@ function renderAll(){
  $("role-staff").classList.toggle("on",role==="staff");
  $("role-admin").classList.toggle("on",role==="admin");
  $("nav-dash").style.display=role==="admin"?"":"none";
+ if($("corrCard"))$("corrCard").classList.toggle("hidden",role!=="admin");
  const cats=["",...new Set(ITEMS.map(i=>i.cat))];
  $("cats").innerHTML=cats.map(c=>'<button class="'+(c===cat?"on":"")+'" onclick="cat=\''+c+'\';renderAll()">'+(c||"Kel shi")+"</button>").join("");
  $("tDest").innerHTML=["Dekwaneh","Jounieh"].map(b=>'<button class="'+(b===tTo?"on":"")+'" onclick="tTo=\''+b+'\';renderAll()">'+b+"</button>").join("");

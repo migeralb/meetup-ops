@@ -16,7 +16,13 @@ function doPost(e){
     var branch = d.branch;
     if(!SHEETS[branch]) return out({ok:false,error:'unknown branch'});
     var ss = SpreadsheetApp.openById(SHEETS[branch]);
-    if(!codeOk(ss, d)) return out({ok:false,error:'wrong staff code'});
+    if(d.action==='closingCorrection'){
+      // Correction is admin only: George / Elie / Michel, with the Admin Code
+      // from this branch workbook Config tab. Staff code never passes, and a
+      // blank Admin Code means correction stays closed until George sets it.
+      var adm = adminCheck(ss, d);
+      if(adm) return out({ok:false,error:adm});
+    } else if(!codeOk(ss, d)) return out({ok:false,error:'wrong staff code'});
     var ref = d.ref || (d.action + '-' + Date.now());
     var status = (String(d.date||'') < LIVE_FROM) ? 'TEST' : 'LIVE';
     var detail=status;
@@ -36,11 +42,25 @@ function doPost(e){
 function out(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function tab(ss,name){ return ss.getSheetByName(name); }
 function n(v){ var x=parseFloat(v); return isNaN(x)?0:x; }
-function codeOk(ss,d){
+function codes(ss){
   var cfg = tab(ss,'Config').getDataRange().getValues(), staff='', admin='';
   cfg.forEach(function(r){ if(r[0]==='Staff Code') staff=String(r[1]||''); if(r[0]==='Admin Code') admin=String(r[1]||''); });
-  if(!staff && !admin) return true; // test mode until George sets codes
-  return String(d.code||'')===staff || String(d.code||'')===admin;
+  return {staff:staff, admin:admin};
+}
+function codeOk(ss,d){
+  var c = codes(ss);
+  if(!c.staff && !c.admin) return true; // test mode until George sets codes
+  return String(d.code||'')===c.staff || String(d.code||'')===c.admin;
+}
+function adminCheck(ss,d){
+  // Returns an error string, or '' when this correction may proceed.
+  var first = String(d.by||'').trim().toLowerCase().split(/\s+/)[0];
+  if(['george','elie','elias','michel'].indexOf(first)<0)
+    return 'correction bass la George / Elie / Michel';
+  var admin = codes(ss).admin;
+  if(!admin) return 'admin code ba3d ma n7at bel Config tab. George y7otto awwal, ba3den el correction byemshi.';
+  if(String(d.adminCode||d.code||'')!==admin) return 'admin code ghalat. Correction bass la George / Elie / Michel.';
+  return '';
 }
 function cashFlow(ss,ref,date,type,cat,desc,inL,outL,inU,outU,by){
   var sh=tab(ss,'Cash Flow'), row=sh.getLastRow()+1;

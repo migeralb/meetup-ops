@@ -12,8 +12,8 @@ Lebanese b a7rof English, technical words in English. Simple first.
 - Closing el leil: net sales, ADT, average ticket, cash / credit / Toters / NokNok, petty cash paid,
   exchange USD to LBP and LBP to USD, opening float, expected drawer, cash on hand, far2 drawer,
   wastage food + drinks with reason and Omega value
-- Correction: closing submitted fina yet3addal el cash on hand men Closing > Correction aw Edit bel history. El sheet byet7addas 3a nafs el row, el Audit Log byesajjel el adim w el jdid w el sabab. Backend jdid (closingCorrection) lazim deploy jdid lal Code.gs.
-- Dashboard (George / Michel / Elias): George summary by supplier, alerts, consolidation day / week / month
+- Correction (admin bass, George / Elie / Michel): closing submitted fina yet3addal el cash on hand men Closing > Correction aw Edit bel history, bass bel role George / Elie / Michel w bel Admin Code. Staff ma byshouf el correction card wala el Edit button, w el backend byerfod el staff code w ayya esm ghayr George / Elie / Michel. El admin code ma byensafaz 3al telephone w ma byrou7 offline queue. El sheet byet7addas 3a nafs el row bass ba3d ma el backend y2akked el code, w el Audit Log byesajjel el adim w el jdid w el sabab. Lazim Admin Code n7at bel Config tab la kel branch workbook (nafs el code la el 3 branches ahsan), w deploy jdid lal Code.gs.
+- Dashboard (George / Elie / Michel): George summary by supplier, alerts, consolidation day / week / month
 
 ## Sheets, kel branch lahalo
 Kel branch 3ando workbook: Kaslik Petty Cash 2027, Dekwaneh Petty Cash 2027, Jounieh Petty Cash 2027.
@@ -26,7 +26,9 @@ Manual sheets byedallo la el moukarane bel test period, ma byetghayyar fiyon shi
 ## Backend
 backend/Code.gs is a Google Apps Script web app. Deploy it once, paste the /exec URL in config.js.
 Staff codes live in each workbook Config tab, never in this repo.
-Blank codes = test mode. George sets codes before live.
+Blank codes = test mode for normal staff submits. Correction is stricter:
+blank Admin Code = correction closed. George sets the same Admin Code in all
+3 branch Config tabs and shares it only with Elie and Michel.
 
 ## Hosting
 GitHub Pages from this repo, main branch, root. Staff open the link from WhatsApp, no install.
