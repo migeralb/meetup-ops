@@ -19,14 +19,16 @@ function doPost(e){
     if(!codeOk(ss, d)) return out({ok:false,error:'wrong staff code'});
     var ref = d.ref || (d.action + '-' + Date.now());
     var status = (String(d.date||'') < LIVE_FROM) ? 'TEST' : 'LIVE';
+    var detail=status;
     if(d.action==='closing') closing(ss,branch,d,ref,status);
+    else if(d.action==='closingCorrection') detail=closingCorrection(ss,branch,d,ref);
     else if(d.action==='order') order(ss,branch,d,ref,status);
     else if(d.action==='receiving') receiving(ss,branch,d,ref);
     else if(d.action==='transfer') transfer(ss,branch,d,ref,status);
     else if(d.action==='checklist') checklist(ss,branch,d,ref);
     else if(d.action==='petty') petty(ss,branch,d,ref,status);
     else return out({ok:false,error:'unknown action'});
-    log(ss,branch,d.action,ref,d.by||'',status);
+    log(ss,branch,d.action,ref,d.by||'',detail);
     return out({ok:true,ref:ref,status:status});
   }catch(err){ return out({ok:false,error:String(err)}); }
   finally{ lock.releaseLock(); }
@@ -67,6 +69,33 @@ function closing(ss,branch,d,ref,status){
     tab(ss,'Wastage').appendRow([d.date,branch,w.category||'',w.item||'',n(w.qty),w.reason||'',w.note||'',
       n(w.unitLbp),n(w.unitUsd),n(w.qty)*n(w.unitLbp),n(w.qty)*n(w.unitUsd),d.by||'',ref]);
   });
+}
+function closingCorrection(ss,branch,d,ref){
+  // Correct cash on hand on an already submitted closing. Same row updated,
+  // old and new values returned for the Audit Log. No new closing row.
+  var sh=tab(ss,'Closing Drawer'), vals=sh.getDataRange().getValues(), row=-1;
+  var tz=ss.getSpreadsheetTimeZone()||'Asia/Beirut';
+  function dateStr(v){ return (v instanceof Date)?Utilities.formatDate(v,tz,'yyyy-MM-dd'):String(v).slice(0,10); }
+  for(var i=1;i<vals.length;i++){
+    if(ref && String(vals[i][18])===String(ref)){ row=i; break; } // S = ref
+  }
+  if(row<0){ // no ref known: latest submitted closing for this branch + date
+    for(var j=vals.length-1;j>=1;j--){
+      if(String(vals[j][1])===branch && dateStr(vals[j][0])===String(d.date)){ row=j; break; }
+    }
+  }
+  if(row<0) throw new Error('closing not found for '+branch+' '+d.date+(ref?' ref '+ref:''));
+  var r=vals[row], oldL=n(r[6]), oldU=n(r[7]), expL=n(r[4]), expU=n(r[5]);
+  var newL=n(d.countedLbp), newU=n(d.countedUsd);
+  sh.getRange(row+1,7).setValue(newL);            // G counted LBP
+  sh.getRange(row+1,8).setValue(newU);            // H counted USD
+  sh.getRange(row+1,9).setValue(newL-expL);       // I far2 LBP
+  sh.getRange(row+1,10).setValue(newU-expU);      // J far2 USD
+  var note=String(r[14]||'');
+  sh.getRange(row+1,15).setValue((note?note+' | ':'')+'Correction cash on hand: '+(d.reason||''));
+  return 'CORRECTION cash on hand: '+oldU+' USD + '+oldL+' LBP -> '+newU+' USD + '+newL+
+    ' LBP | far2 '+(oldU-expU)+' USD / '+(oldL-expL)+' LBP -> '+(newU-expU)+' USD / '+(newL-expL)+
+    ' LBP | reason: '+(d.reason||'')+' | closing date '+dateStr(r[0])+' ref '+String(r[18]||ref||'');
 }
 function order(ss,branch,d,ref,status){
   (d.items||[]).forEach(function(it){

@@ -12,6 +12,7 @@ Lebanese b a7rof English, technical words in English. Simple first.
 - Closing el leil: net sales, ADT, average ticket, cash / credit / Toters / NokNok, petty cash paid,
   exchange USD to LBP and LBP to USD, opening float, expected drawer, cash on hand, far2 drawer,
   wastage food + drinks with reason and Omega value
+- Correction: closing submitted fina yet3addal el cash on hand men Closing > Correction aw Edit bel history. El sheet byet7addas 3a nafs el row, el Audit Log byesajjel el adim w el jdid w el sabab. Backend jdid (closingCorrection) lazim deploy jdid lal Code.gs.
 - Dashboard (George / Michel / Elias): George summary by supplier, alerts, consolidation day / week / month
 
 ## Sheets, kel branch lahalo

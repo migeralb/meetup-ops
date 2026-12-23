@@ -236,6 +236,24 @@ nav button.on{background:var(--green);color:#fff8ea}
   <button class="btn wa" onclick="wa(closingText())">Eb3at 3al WhatsApp</button>
   <p class="small">Save draft byedal la tkammel el closing. Submit byrou7 la George / Michel w byedal bayyen bel history.</p></div>
 
+ <div class="card" id="corrCard"><h2>Correction la closing submitted</h2>
+  <p class="small">Eza el closing nba3at w fi ghalat bel cash on hand, ma ta3mel closing jdid. 7ot el counted el mazbout hon: el sheet byet7addas 3a nafs el closing, w el Audit Log byesajjel el adim, el jdid, min 3addal w leish. El branch howwe el mokhtar fo2.</p>
+  <div class="grid2">
+   <div><label>Date el closing</label><input type="date" id="corr_date"></div>
+   <div><label>Ref (CLS-..., eza ma3rouf)</label><input id="corr_ref" placeholder="CLS-1001"></div>
+  </div>
+  <label>Cash on hand el mazbout, n3ad fe3liyan</label>
+  <div class="grid2 money">
+   <div><label>Counted USD el jdid</label><input type="number" id="corr_countUSD" inputmode="decimal"></div>
+   <div><label>Counted L.L. el jdid</label><input type="number" id="corr_countLL" inputmode="decimal"></div>
+  </div>
+  <label>Sabab el correction (lazim)</label>
+  <input id="corr_reason" placeholder="Metel: ma n7at el cash on hand, el counted howwe expected + 76,000 zyede">
+  <div class="rowbtns">
+   <button class="btn orange" onclick="submitCorrection()">Submit correction</button>
+   <button class="btn ghost" onclick="clearCorrection()">Clear</button></div>
+  <p class="small">Men el history ta7t, ekbos Edit / correction 3a ayya closing submitted w byet3abba hon lahalo.</p></div>
+
  <div class="card"><h2>Closing history</h2><div id="cHistory"></div></div>
 </section>
 
@@ -715,14 +733,15 @@ function calcClosing(){if(!$("cDate"))return;const c=closingData();
  $("cSalesBox").innerHTML=sh;
  $("cSalesBox").classList.toggle("bad",!!(c.netTotalLL!==null&&(c.netLL||c.netUSD)&&Math.round(c.breakTotalLL-c.netTotalLL)));
  const bad=!!(c.far2USD||c.far2LL);
- $("cDrawerBox").innerHTML=
+ const countedEmpty=$("c_countUSD").value===""&&$("c_countLL").value==="";
+ $("cDrawerBox").innerHTML=(countedEmpty&&(c.expectedUSD||c.expectedLL)?"<b>Cash on hand ba3d ma n7at.</b> 3odd el drawer w 7ot el counted USD w L.L. abel el submit.<br>":"")+
   "Expected drawer: <b>"+fmtUSD(c.expectedUSD)+" + "+fmtLL(c.expectedLL)+"</b><br>"+
   "Cash on hand counted: <b>"+fmtUSD(c.countUSD)+" + "+fmtLL(c.countLL)+"</b><br>"+
   (bad?"<b>FAR2: "+fmtUSD(c.far2USD)+" / "+fmtLL(c.far2LL)+"</b> (counted minus expected) Ektoub el sabab bel note."
       :"<b>Drawer mazbout, ma fi far2.</b>");
  $("cDrawerBox").classList.toggle("bad",bad);
  $("cPreview").textContent=closingTextOf(c)}
-function closingTextOf(c){return "Meetup closing "+c.branch+"\nDate: "+c.date+"\nBy: "+(c.who||"")+
+function closingTextOf(c){return "Meetup closing "+c.branch+(c.no?" "+c.no:"")+"\nDate: "+c.date+"\nBy: "+(c.who||"")+
  "\n\nNet sales: "+fmtLL(c.netLL)+(c.netUSD?" + "+fmtUSD(c.netUSD):"")+
  "\nADT: "+(c.adt||0)+(c.avgLL?" | Average ticket: "+fmtLL(c.avgLL):"")+
  "\nCash: "+fmtUSD(c.cashUSD)+" + "+fmtLL(c.cashLL)+
@@ -738,7 +757,8 @@ function closingTextOf(c){return "Meetup closing "+c.branch+"\nDate: "+c.date+"\
  "\nCash on hand: "+fmtUSD(c.countUSD)+" + "+fmtLL(c.countLL)+
  "\nFar2 drawer: "+fmtUSD(c.far2USD)+" / "+fmtLL(c.far2LL)+
  ((c.wastage&&c.wastage.length)?"\n\nWastage:\n"+c.wastage.map(x=>x.q+" x "+x.name+" ("+x.cat+", "+x.reason+(x.note?", "+x.note:"")+")").join("\n")+"\nWastage total: "+wasteSummary(c.wastage):(c.noWaste?"\n\nWastage: ma fi wastage el yom":""))+
- (c.note?"\nNote: "+c.note:"")}
+ (c.note?"\nNote: "+c.note:"")+
+ ((c.corrections&&c.corrections.length)?"\nCorrection: cash on hand t3addal "+c.corrections.length+" marra, a5er sabab: "+c.corrections[c.corrections.length-1].reason:"")}
 function closingText(){return closingTextOf(closingData())}
 function closingHasData(c){return CFIELDS.some(f=>c[f])||c.pettyNote||c.note||(c.wastage&&c.wastage.length)||c.noWaste}
 function saveClosingDraft(tell){if(!$("cDate"))return null;const c=closingData();const d=db();
@@ -755,6 +775,7 @@ function loadClosingDraft(){if(!$("cDate"))return;if(!$("cDate").value)$("cDate"
 function submitClosing(){const c=closingData();
  if(!c.netLL&&!c.netUSD){alert("7ot net sales awwal.");return}
  if(!c.wastage.length&&!c.noWaste&&!confirm("Ma sajjalt wastage. Eza fi food aw drinks nramo, zidoun awwal. Submit bala wastage?"))return;
+ if($("c_countUSD").value===""&&$("c_countLL").value===""&&(c.expectedUSD||c.expectedLL)&&!confirm("Cash on hand fadi, ma n7at el counted. El expected "+fmtUSD(c.expectedUSD)+" + "+fmtLL(c.expectedLL)+". Eza submit heik, el far2 byebayyen na2es kel el drawer. Submit bala counted?"))return;
  if((c.far2USD||c.far2LL)&&!confirm("Fi far2 drawer: "+fmtUSD(c.far2USD)+" / "+fmtLL(c.far2LL)+". Submit heik?"))return;
  const d=db();d.closings=d.closings||[];
  let o=d.closings.find(x=>x.branch===branch&&x.date===c.date&&x.status==="draft");
@@ -768,6 +789,47 @@ function submitClosing(){const c=closingData();
   petty:(o.pettyLL||o.pettyUSD)?[{supplier:"Petty cash",description:o.pettyNote||"",lbp:o.pettyLL,usd:o.pettyUSD}]:[],
   wastage:(o.wastage||[]).map(w=>({category:w.cat,item:w.name,qty:w.q,reason:w.reason,note:w.note,unitLbp:costOf(w.name).lbp,unitUsd:costOf(w.name).usd}))});
  wa(closingTextOf(o));renderAll()}
+let editingClosingId=null;
+function editClosing(id){const o=(db().closings||[]).find(x=>x.id===id);if(!o)return;
+ editingClosingId=id;$("corr_date").value=o.date||today();$("corr_ref").value=o.no||"";
+ $("corr_countUSD").value=o.countUSD||"";$("corr_countLL").value=o.countLL||"";
+ $("corr_reason").value="";$("corrCard").scrollIntoView({behavior:"smooth"});
+ toast("3addel el cash on hand w ekteb el sabab")}
+function clearCorrection(){editingClosingId=null;$("corr_ref").value="";$("corr_countUSD").value="";
+ $("corr_countLL").value="";$("corr_reason").value="";$("corr_date").value=today()}
+function submitCorrection(){
+ const date=$("corr_date").value||today(),ref=$("corr_ref").value.trim(),
+  newUSD=num("corr_countUSD"),newLL=num("corr_countLL"),reason=$("corr_reason").value.trim(),
+  who=$("who").value;
+ if(!reason){alert("Ekteb sabab el correction awwal, lal audit.");return}
+ if($("corr_countUSD").value===""&&$("corr_countLL").value===""){alert("7ot el cash on hand el mazbout, USD aw L.L. aw tneneton.");return}
+ if(!newUSD&&!newLL&&!confirm("El cash on hand el jdid 0. Mazbout heik?"))return;
+ const d=db();d.closings=d.closings||[];
+ let o=(editingClosingId&&d.closings.find(x=>x.id===editingClosingId))||
+  d.closings.find(x=>x.branch===branch&&x.date===date&&x.status==="submitted"&&(!ref||x.no===ref));
+ let oldText="";
+ if(o){
+  const corr={at:new Date().toISOString(),by:who,reason:reason,
+   oldUSD:o.countUSD||0,oldLL:o.countLL||0,newUSD:newUSD,newLL:newLL,
+   oldFar2USD:o.far2USD||0,oldFar2LL:o.far2LL||0};
+  o.countUSD=newUSD;o.countLL=newLL;
+  o.far2USD=Math.round((o.countUSD-(o.expectedUSD||0))*100)/100;
+  o.far2LL=Math.round(o.countLL-(o.expectedLL||0));
+  corr.newFar2USD=o.far2USD;corr.newFar2LL=o.far2LL;
+  o.corrections=(o.corrections||[]).concat([corr]);
+  o.note=(o.note?o.note+" | ":"")+"Correction cash on hand: "+reason;
+  oldText="\nEl adim: "+fmtUSD(corr.oldUSD)+" + "+fmtLL(corr.oldLL)+
+   "\nFar2 el jdid: "+fmtUSD(o.far2USD)+" / "+fmtLL(o.far2LL);
+  saveDb(d);
+ }
+ sync({action:"closingCorrection",branch:branch,date:date,by:who,ref:ref||(o?o.no:""),
+  reason:reason,countedUsd:newUSD,countedLbp:newLL});
+ const text="Correction Meetup closing "+branch+(ref||(o&&o.no)?" "+(ref||o.no):"")+
+  "\nDate: "+date+"\nBy: "+who+
+  "\nCash on hand el mazbout: "+fmtUSD(newUSD)+" + "+fmtLL(newLL)+oldText+
+  "\nSabab: "+reason+
+  "\nEl sheet byet7addas 3a nafs el closing, w el Audit Log byesajjel el adim w el jdid.";
+ clearCorrection();renderAll();wa(text)}
 function deleteClosing(id){const d=db();const o=(d.closings||[]).find(x=>x.id===id);if(!o)return;
  if(o.status==="submitted"){if(role!=="admin"){alert("Admin bass.");return}
   if(prompt("Ekteb DELETE la t2akked:")!=="DELETE")return}
@@ -778,12 +840,14 @@ function renderClosingHistory(){if(!$("cHistory"))return;const d=db();
  $("cHistory").innerHTML=list.length?list.map(c=>{
   const f=c.far2USD||c.far2LL;
   return '<div class="obox"><b>'+c.no+'</b> '+esc(c.branch)+' <span class="pill '+(c.status==="submitted"?"received":"submitted")+'">'+
-  (c.status==="submitted"?"Submitted":"Draft")+'</span>'+(f?' <span class="pill diff">FAR2 drawer</span>':"")+
+  (c.status==="submitted"?"Submitted":"Draft")+'</span>'+((c.corrections&&c.corrections.length)?' <span class="pill received">Corrected</span>':"")+(f?' <span class="pill diff">FAR2 drawer</span>':"")+
   '<div class="small">'+esc(c.date)+' - '+esc(c.who||"")+'<br>Net '+fmtLL(c.netLL)+(c.netUSD?" + "+fmtUSD(c.netUSD):"")+
   ' | ADT '+(c.adt||0)+' | Credit '+fmtUSD(c.creditUSD)+' | Toters '+fmtLL(c.toters)+' | NokNok '+fmtLL(c.noknok)+
   '<br>Cash on hand '+fmtUSD(c.countUSD)+' + '+fmtLL(c.countLL)+
-  ' | Petty '+fmtUSD(c.pettyUSD)+' + '+fmtLL(c.pettyLL)+'<br>Wastage: '+((c.wastage&&c.wastage.length)?esc(wasteSummary(c.wastage)):(c.noWaste?'ma fi wastage':'ma tsajjal'))+'</div>'+
+  ' | Petty '+fmtUSD(c.pettyUSD)+' + '+fmtLL(c.pettyLL)+'<br>Wastage: '+((c.wastage&&c.wastage.length)?esc(wasteSummary(c.wastage)):(c.noWaste?'ma fi wastage':'ma tsajjal'))+
+  ((c.corrections&&c.corrections.length)?'<br>Correction: '+esc(c.corrections[c.corrections.length-1].reason)+' ('+esc(c.corrections[c.corrections.length-1].by||"")+')':"")+'</div>'+
   '<div class="rowbtns"><button class="btn ghost" onclick="wa(closingTextOf(db().closings.find(x=>x.id==='+c.id+')))">WhatsApp</button>'+
+  (c.status==="submitted"?'<button class="btn ghost" onclick="editClosing('+c.id+')">Edit / correction</button>':"")+
   '<button class="btn ghost" onclick="deleteClosing('+c.id+')">Delete'+(c.status==="submitted"?" (admin)":" draft")+'</button></div></div>'}).join("")
   :'<p class="small">Ma fi closing ba3d.</p>'}
 
@@ -841,6 +905,6 @@ function renderAll(){
  const b=q.get("branch");if(BRANCHES.includes(b)){branch=b;localStorage.setItem("mo_branch",b)}
  const c=q.get("check");if(c==="opening"||c==="closing")checkType=c;
  window.__startView=["home","order","checklist","transfer","receiving","closing","my"].includes(q.get("view"))?q.get("view"):"home"})()
-$("cDate").value=today();loadDraft();loadClosingDraft();renderAll();show(window.__startView||"home");flushQueue();
+$("cDate").value=today();$("corr_date").value=today();loadDraft();loadClosingDraft();renderAll();show(window.__startView||"home");flushQueue();
 setInterval(renderReminders,60000);
 </script></body></html>
