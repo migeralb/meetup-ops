@@ -17,6 +17,21 @@ function dateStrOf(ss,v){
   var tz=ss.getSpreadsheetTimeZone()||'Asia/Beirut';
   return (v instanceof Date)?Utilities.formatDate(v,tz,'yyyy-MM-dd'):String(v||'').slice(0,10);
 }
+function dateMatches(ss,v,disp,date){
+  // Date cells come back from getValues() as Date objects whose instant
+  // depends on spreadsheet/script timezones, so also trust the displayed
+  // text (yyyy-mm-dd or dd/MM/yyyy) and a couple of timezone readings.
+  var d=String(disp||'').trim();
+  if(d.slice(0,10)===date) return true;
+  var m=d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if(m && m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)===date) return true;
+  if(dateStrOf(ss,v)===date) return true;
+  if(v instanceof Date){
+    if(Utilities.formatDate(v,'Asia/Beirut','yyyy-MM-dd')===date) return true;
+    if(Utilities.formatDate(v,'Etc/GMT','yyyy-MM-dd')===date) return true;
+  }
+  return false;
+}
 function dashboard(date){
   // Read-only summary for the admin dashboard: latest closing + checklists
   // per branch for one date, straight from the 3 branch workbooks, so a
@@ -26,15 +41,17 @@ function dashboard(date){
   Object.keys(SHEETS).forEach(function(branch){
     var ss=SpreadsheetApp.openById(SHEETS[branch]);
     var entry={closing:null,checklists:{}};
-    var sales=tab(ss,'ADT & Sales').getDataRange().getValues(), sRow=null;
+    var salesRange=tab(ss,'ADT & Sales').getDataRange();
+    var sales=salesRange.getValues(), salesDisp=salesRange.getDisplayValues(), sRow=null;
     for(var i=sales.length-1;i>=1;i--){
-      if(dateStrOf(ss,sales[i][0])===date){ sRow=sales[i]; break; }
+      if(dateMatches(ss,sales[i][0],salesDisp[i][0],date)){ sRow=sales[i]; break; }
     }
     if(sRow){
       var ref=String(sRow[18]||'');
-      var drawer=tab(ss,'Closing Drawer').getDataRange().getValues(), dRow=null;
+      var drawerRange=tab(ss,'Closing Drawer').getDataRange();
+      var drawer=drawerRange.getValues(), drawerDisp=drawerRange.getDisplayValues(), dRow=null;
       for(var j=drawer.length-1;j>=1;j--){
-        if((ref&&String(drawer[j][18])===ref)||dateStrOf(ss,drawer[j][0])===date){ dRow=drawer[j]; break; }
+        if((ref&&String(drawer[j][18])===ref)||dateMatches(ss,drawer[j][0],drawerDisp[j][0],date)){ dRow=drawer[j]; break; }
       }
       var waste=tab(ss,'Wastage').getDataRange().getValues(), wLines=0,wL=0,wU=0;
       for(var k=1;k<waste.length;k++){
@@ -52,9 +69,10 @@ function dashboard(date){
         wastageLines:wLines,wastageLbp:wL,wastageUsd:wU
       };
     }
-    var checks=tab(ss,'Checklists').getDataRange().getValues(), groups={};
+    var checksRange=tab(ss,'Checklists').getDataRange();
+    var checks=checksRange.getValues(), checksDisp=checksRange.getDisplayValues(), groups={};
     for(var c=1;c<checks.length;c++){
-      if(dateStrOf(ss,checks[c][0])!==date) continue;
+      if(!dateMatches(ss,checks[c][0],checksDisp[c][0],date)) continue;
       var type=String(checks[c][2]||''), cref=String(checks[c][8]||'');
       // keep only the latest submission per type
       if(!groups[type]||groups[type].ref!==cref) groups[type]={ref:cref,done:0,total:0,by:String(checks[c][6]||'')};
