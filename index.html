@@ -86,11 +86,7 @@ nav button.on{background:var(--green);color:#fff8ea}
 <section id="view-home">
  <div class="bubble" id="hello"></div>
  <div id="tasks"></div>
- <div class="card noprint" id="installCard"><h2>Home Screen</h2>
-  <p class="small">Save Meetup Ops 3al telephone metel app, icon w esm <b>Meetup Ops</b>.</p>
-  <button class="btn orange" id="installBtn" onclick="installApp()">Zid 3al Home Screen</button>
-  <p class="small" id="installHelp">iPhone: ekbos <b>Share</b> ta7t, ba3den <b>Add to Home Screen</b>, ba3den <b>Add</b>.<br>Android: ekbos el button fo2, aw el 3 no2at fo2 w <b>Install app / Add to Home screen</b>.</p></div>
- <div class="card noprint"><h2>WhatsApp reminders</h2>
+ <div class="card noprint hidden" id="remindersCard"><h2>WhatsApp reminders</h2>
   <p class="small">El aw2at la el branch el mokhtar fo2. George fina yghayyeron hon, byensafazo 3a hayda el telephone. Ekbos <b>WhatsApp</b> 7ad kel task la teb3at reminder ma3 link el task deghre, w ekhtar el branch group.</p>
   <div id="remList"></div>
   <button class="btn wa" onclick="wa(remindersText())">Eb3at kel el reminders 3al WhatsApp</button>
@@ -792,14 +788,7 @@ function renderClosingHistory(){if(!$("cHistory"))return;const d=db();
   :'<p class="small">Ma fi closing ba3d.</p>'}
 
 
-// ---- Home Screen install + WhatsApp reminders ----
-let deferredInstall=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
-function isStandalone(){return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true}
-function installApp(){if(isStandalone()){toast("Meetup Ops saved 3al Home Screen");return}
- if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(()=>{deferredInstall=null});return}
- $("installHelp").scrollIntoView({behavior:"smooth"});
- alert("iPhone: Share ta7t > Add to Home Screen > Add.\nAndroid: el 3 no2at fo2 > Install app / Add to Home screen.")}
+// ---- WhatsApp reminders (admin only: George / Michel / Elias) ----
 const REMINDERS=[
  {id:"opening",title:"Opening checklist",view:"checklist",check:"opening",def:"08:00",msg:"Opening checklist"},
  {id:"order",title:"Order la George",view:"order",def:"16:00",msg:"Order el yom (pastry, milk, coffee, packaging)"},
@@ -818,7 +807,8 @@ function taskLink(r){return location.origin+location.pathname+"?branch="+encodeU
 function reminderText(r){return "Reminder Meetup Ops - "+branch+"\n"+r.msg+" - el wa2t "+remTimes()[r.id]+"\nEftah w kammel hon:\n"+taskLink(r)}
 function remindersText(){return "WhatsApp reminders Meetup Ops - "+branch+"\n"+REMINDERS.map(r=>remTimes()[r.id]+"  "+r.title+(remDone(r.id)?"  (done el yom)":"")).join("\n")+"\n\nKel task b link-o men el app: "+location.origin+location.pathname}
 function renderReminders(){const el=$("remList");if(!el)return;const t=remTimes();
- const ic=$("installCard");if(ic)ic.style.display=isStandalone()?"none":"";
+ const rc=$("remindersCard");if(rc)rc.classList.toggle("hidden",role!=="admin");
+ if(role!=="admin"){el.innerHTML="";return}
  el.innerHTML=REMINDERS.map(r=>{const done=remDone(r.id),due=remDue(r.id);
   return '<div class="remrow'+(done?" done":due?" due":"")+'"><div class="nm"><b>'+esc(r.title)+'</b><span>'+
    (done?"Done el yom":due?"Wa2to eja, ba3d ma nkammal":"El yom, "+esc(branch))+'</span></div>'+
