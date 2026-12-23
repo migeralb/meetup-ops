@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meetup Ops</title>
+<style>
+:root{--green:#164923;--cream:#f7f1e5;--card:#fffaf0;--beige:#e4d5ba;--orange:#e4572e;--ink:#241a12;--mut:#6b5a44;--gold:#e9b949}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:#fff8ea;padding:16px 18px 12px;position:sticky;top:0;z-index:9}
+header h1{margin:0;font-family:Georgia,serif;font-size:24px;font-weight:600}
+.dots{color:var(--gold);font-size:12px;letter-spacing:2px;margin-top:3px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 110px}
+.card{background:var(--card);border:1px solid var(--beige);border-radius:24px;padding:18px;margin:12px 0;box-shadow:0 8px 24px rgba(80,50,10,.08)}
+h2{font-family:Georgia,serif;color:var(--green);margin:4px 0 10px;font-size:20px}
+label{font-size:13px;font-weight:700;color:var(--mut);display:block;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #d8c6a4;border-radius:14px;font-size:16px;background:#fff;font-family:inherit}
+.seg{display:flex;gap:6px;background:#efe4d0;padding:5px;border-radius:999px}
+.seg button{flex:1;border:0;padding:11px 2px;border-radius:999px;background:transparent;font-weight:700;color:var(--mut);cursor:pointer;font-size:14px}
+.seg button.on{background:var(--green);color:#fff8ea}
+.bubble{background:#fff;border:1px solid var(--beige);border-radius:20px 20px 20px 6px;padding:14px 16px;margin:12px 40px 12px 0;line-height:1.5}
+.bubble b{color:var(--green)}
+.task{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--green);color:var(--green);border-radius:999px;padding:15px 18px;margin:8px 0;font-size:16px;font-weight:800;cursor:pointer}
+.task small{display:block;font-weight:600;color:var(--mut);font-size:13px}
+.task .n{margin-left:auto;background:var(--orange);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px}
+.btn{width:100%;padding:14px;border:0;border-radius:999px;background:var(--green);color:#fff8ea;font-weight:800;font-size:15px;cursor:pointer;margin:6px 0}
+.btn.orange{background:var(--orange);color:#fff}.btn.ghost{background:#fff;border:1.5px solid var(--green);color:var(--green)}
+.btn.wa{background:#25D366;color:#063d1e}.btn:disabled{opacity:.5}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap}.rowbtns .btn{flex:1;min-width:130px}
+.item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--beige);border-radius:18px;padding:10px 12px;margin:8px 0}
+.item.has{border-color:var(--orange);background:#fff3ec}
+.item .nm{flex:1}.item .nm b{display:block;font-size:15px}.item .nm span{font-size:12px;color:var(--mut)}
+.qty{display:flex;align-items:center;gap:7px}.qty button{width:38px;height:38px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:20px;font-weight:800;cursor:pointer}
+.qty button.minus{background:#efe4d0;color:var(--ink)}
+.qty output{min-width:36px;text-align:center;font-weight:800;font-size:17px;background:#f6efe0;border-radius:10px;padding:7px 2px;cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.chips button{white-space:nowrap;border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+.chips button.on{background:var(--green);color:#fff8ea}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#e8ddc8;color:var(--mut)}
+.pill.submitted{background:#ffe3b3}.pill.received{background:#cde8cd}.pill.transit{background:#ffe3b3}.pill.diff{background:#ffc9b8;color:#7a2408}
+.small{font-size:13px;color:var(--mut)}pre{white-space:pre-wrap;background:#f6efe0;border-radius:14px;padding:12px;font-size:14px;line-height:1.55}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 5px;border-bottom:1px solid #eee0c8;text-align:left;vertical-align:top}
+.check{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--beige);border-radius:18px;padding:13px;margin:8px 0;cursor:pointer}
+.check input{width:24px;height:24px;flex:0 0 auto;accent-color:var(--green);margin:0}
+.check.done{border-color:var(--green);background:#eef5e9}.check small{display:block;color:var(--mut)}
+.prog{height:10px;background:#efe4d0;border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--green);transition:width .3s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#fff;border:1px solid var(--beige);border-radius:18px;padding:14px}
+.stat b{display:block;font-size:30px;color:var(--green);font-family:Georgia,serif}.stat span{color:var(--mut);font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fffaf0;border-top:1px solid var(--beige);z-index:9;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav .in{max-width:640px;margin:0 auto;display:flex;gap:4px}
+nav button{flex:1;border:0;background:transparent;padding:9px 2px;border-radius:14px;font-weight:800;font-size:12px;color:var(--mut);cursor:pointer}
+nav button.on{background:var(--green);color:#fff8ea}
+.hidden{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.money input{text-align:right;font-weight:700}
+.totalbox{background:#eef5e9;border:1.5px solid var(--green);border-radius:18px;padding:14px;margin:10px 0;line-height:1.7}
+.totalbox.bad{background:#fff0e8;border-color:var(--orange)}
+.totalbox b{color:var(--green)}.obox{border-top:1px solid #eee0c8;padding:12px 0}.obox:first-of-type{border-top:0}
+.recvrow{display:flex;align-items:center;gap:8px;margin:6px 0}.recvrow span{flex:1;font-size:14px}.recvrow input{width:82px;padding:9px;text-align:center}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--green);color:#fff8ea;padding:12px 20px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20;white-space:nowrap}
+.toast.show{opacity:1}
+@media print{header,nav,.noprint{display:none}main{padding:0}}
+</style></head><body>
+<header><h1>meetup ops</h1><div class="dots">&#9679; sip &#9679; eat &#9679; work &#9679; meet</div></header>
+<main>
+<div class="card noprint">
+ <label>Branch</label><div class="seg" id="branches"></div>
+ <label>Role</label><div class="seg" id="roles">
+  <button id="role-staff" onclick="setRole('staff')">Staff</button>
+  <button id="role-admin" onclick="setRole('admin')">George / Michel / Elias</button></div>
+ <label>Esmak</label><input id="who" placeholder="Esmak hon">
+</div>
+
+<section id="view-home">
+ <div class="bubble" id="hello"></div>
+ <div id="tasks"></div>
+</section>
+
+<section id="view-order" class="hidden">
+ <div class="card"><h2>Order</h2>
+  <label>Date</label><input type="date" id="odate">
+  <label>Search</label><input type="search" id="search" placeholder="Item..." oninput="renderItems()">
+  <div class="chips" id="cats"></div></div>
+ <div class="card"><b>Paste talab WhatsApp</b>
+  <textarea id="paste" rows="4" placeholder="Item quantity, kel wahad 3a satr"></textarea>
+  <button class="btn ghost" onclick="pasteOrder()">7awwel w zid 3al order</button></div>
+ <div id="items"></div>
+ <div class="card"><h2>Order preview</h2><pre id="preview">Ma fi shi ba3d.</pre>
+  <div class="rowbtns">
+   <button class="btn ghost" onclick="saveDraft(true)">Save draft</button>
+   <button class="btn orange" onclick="submitOrder()">Submit la George</button></div>
+  <button class="btn wa" onclick="wa(orderText())">Eb3at 3al WhatsApp</button>
+  <button class="btn ghost" onclick="deleteDraft()">Delete draft</button>
+  <p class="small">Save draft byedal, fina nkammel 3leih ayya wa2t. Submit byrou7 la George w byedal bayyen la yousal.</p></div>
+</section>
+
+<section id="view-checklist" class="hidden">
+ <div class="card"><h2>Checklist</h2>
+  <div class="seg"><button id="ck-opening" onclick="setCheck('opening')">Opening</button>
+  <button id="ck-closing" onclick="setCheck('closing')">Closing</button></div>
+  <p class="small" id="ckMeta"></p><div class="prog"><i id="ckProg" style="width:0"></i></div>
+  <div id="ckList"></div>
+  <label>Note (eza fi shi na2es aw meshkle)</label><textarea id="ckNote" rows="2"></textarea>
+  <button class="btn" onclick="submitCheck()">Submit checklist</button>
+  <button class="btn wa" onclick="wa(checkText())">Eb3at 3al WhatsApp</button></div>
+</section>
+
+<section id="view-transfer" class="hidden">
+ <div class="card"><h2>Transfer men Kaslik</h2>
+  <label>La ayya branch?</label><div class="seg" id="tDest"></div>
+  <label>Search</label><input type="search" id="tSearch" placeholder="Item..." oninput="renderTransferItems()">
+  <div id="tItems"></div>
+  <pre id="tPreview">Ma fi shi ba3d.</pre>
+  <button class="btn orange" onclick="createTransfer()">Eb3at transfer (in transit)</button>
+  <p class="small">El prices byenzedo men Omega invoices la el transfer invoice. Halla2 el quantity bass.</p></div>
+ <div class="card"><h2>Transfers</h2><div id="tList"></div></div>
+</section>
+
+<section id="view-receiving" class="hidden">
+ <div class="card"><h2>Receiving</h2><p class="small">Bas yousal el order aw el transfer, 7ot el quantity el fe3liye.</p>
+ <div id="recvList"></div></div>
+</section>
+
+
+<section id="view-closing" class="hidden">
+ <div class="card"><h2>Closing sales + drawer</h2>
+  <label>Date</label><input type="date" id="cDate" onchange="loadClosingDraft()">
+  <label>Exchange rate el yom (L.L. la 1 USD)</label>
+  <input type="number" id="c_rate" inputmode="decimal" placeholder="89500" oninput="calcClosing()">
+  <p class="small">El rate bass la el hesab w el moukarane. El cash byedal USD w L.L. lahalon.</p></div>
+
+ <div class="card"><h2>Sales el yom</h2>
+  <div class="grid2 money">
+   <div><label>Net sales (L.L.)</label><input type="number" id="c_netLL" inputmode="decimal" oninput="calcClosing()"></div>
+   <div><label>Net sales (USD, eza fi)</label><input type="number" id="c_netUSD" inputmode="decimal" oninput="calcClosing()"></div>
+   <div><label>ADT (transactions)</label><input type="number" id="c_adt" inputmode="numeric" oninput="calcClosing()"></div>
+   <div><label>Average ticket</label><input id="c_avg" readonly></div>
+  </div>
+  <label>Cash sales</label>
+  <div class="grid2 money">
+   <div><label>Cash USD</label><input type="number" id="c_cashUSD" inputmode="decimal" oninput="calcClosing()"></div>
+   <div><label>Cash L.L.</label><input type="number" id="c_cashLL" inputmode="decimal" oninput="calcClosing()"></div>
+  </div>
+  <label>Credit / card</label>
+  <div class="grid2 money">
+   <div><label>Credit USD</label><input type="number" id="c_creditUSD" inputmode="decimal" oninput="calcClosing()"></div>
+   <div><label>Credit L.L.</label><input type="number" id="c_creditLL" inputmode="decimal" oninput="calcClosing()"></div>
+  </div>
+  <label>Delivery</label>
+  <div class="grid2 money">
+   <div><label>Toters (L.L.)</label><input type="number" id="c_toters" inputmode="decimal" oninput="calcClosing()"></div>
+   <div><label>NokNok (L.L.)</label><input type="number" id="c_noknok" inputmode="decimal" oninput="calcClosing()"></div>
+   <div><label>Toters (USD, eza fi)</label><input type="number" id="c_totersUSD" inputmode="decimal" oninput="calcClosing()"></div>
+   <div><label>NokNok (USD, eza fi)</label><input type="number" id="c_noknokUSD" inputmode="decimal" oninput="calcClosing()"></div>
+  </div>
+  <div class="totalbox" id="cSalesBox"></div>
+ </div>
+
+ <div class="card"><h2>Petty cash paid</h2>
+  <div class="grid2 money">
+   <div><label>Paid USD</label><input type="number" id="c_pettyUSD" inputmode="decimal" oninput="calcClosing()"></div>
+   <div><label>Paid L.L.</label><input type="number" id="c_pettyLL" inputmode="decimal" oninput="calcClosing()"></div>
+  </div>
+  <label>Shu ndafa3? (supplier / reason, kel wahad 3a satr)</label>
+  <textarea id="c_pettyNote" rows="3" placeholder="Metel: milk 500,000 L.L. - receipt ma3 el cashier"></textarea>
+  <p class="small">Receipt aw photo proof la kel petty cash, ydal ma3 el drawer.</p></div>
+
+ <div class="card"><h2>Exchange USD / L.L.</h2>
+  <label>Sarrafna USD la L.L.</label>
+  <div class="grid2 money">
+   <div><label>USD out</label><input type="number" id="c_exUsdOut" inputmode="decimal" oninput="calcClosing()"></div>
+   <div><label>L.L. in</label><input type="number" id="c_exLLIn" inputmode="decimal" oninput="calcClosing()"></div>
+  </div>
+  <label>Sarrafna L.L. la USD</label>
+  <div class="grid2 money">
+   <div><label>L.L. out</label><input type="number" id="c_exLLOut" inputmode="decimal" oninput="calcClosing()"></div>
+   <div><label>USD in</label><input type="number" id="c_exUsdIn" inputmode="decimal" oninput="calcClosing()"></div>
+  </div></div>
+
+ <div class="card"><h2>Wastage el yom, food + drinks</h2>
+  <p class="small">Bel leil, abel ma tsakker: shu nramah aw ma nba3? Food w drinks, quantity w sabab. Eza ma fi shi, 3allim ma fi wastage.</p>
+  <label class="check" id="wNoneBox"><input type="checkbox" id="w_none" onchange="toggleNoWaste()"><span><b>Ma fi wastage el yom</b><small>Zero waste, confirm bass</small></span></label>
+  <div id="wForm">
+   <label>Food aw Drinks?</label>
+   <div class="seg"><button id="w-food" onclick="setWasteCat('Food')">Food</button>
+   <button id="w-drinks" onclick="setWasteCat('Drinks')">Drinks</button></div>
+   <label>Item</label><select id="w_item"></select>
+   <div class="grid2">
+    <div><label>Quantity</label><input type="number" id="w_qty" inputmode="decimal" min="0" step="any" placeholder="1"></div>
+    <div><label>Sabab</label><select id="w_reason">
+     <option>Ma nba3 / leftover</option><option>Expired / date khalas</option>
+     <option>Ghalat preparation</option><option>Nkasar / spill</option>
+     <option>Quality mesh mniha</option><option>Customer return</option><option>Other</option></select></div>
+   </div>
+   <label>Note (eza lazim)</label><input id="w_note" placeholder="Metel: ba2e men el soboh">
+   <button class="btn ghost" onclick="addWaste()">+ Zid wastage</button>
+  </div>
+  <div id="wList"></div>
+  <div class="totalbox" id="wTotal"></div>
+ </div>
+
+ <div class="card"><h2>Drawer closing</h2>
+  <label>Opening float</label>
+  <div class="grid2 money">
+   <div><label>Float USD</label><input type="number" id="c_floatUSD" inputmode="decimal" oninput="calcClosing()"></div>
+   <div><label>Float L.L.</label><input type="number" id="c_floatLL" inputmode="decimal" oninput="calcClosing()"></div>
+  </div>
+  <label>Cash on hand, n3ad fe3liyan bel drawer</label>
+  <div class="grid2 money">
+   <div><label>Counted USD</label><input type="number" id="c_countUSD" inputmode="decimal" oninput="calcClosing()"></div>
+   <div><label>Counted L.L.</label><input type="number" id="c_countLL" inputmode="decimal" oninput="calcClosing()"></div>
+  </div>
+  <div class="totalbox" id="cDrawerBox"></div>
+  <label>Note (far2, meshkle, shi na2es)</label><textarea id="c_note" rows="2"></textarea>
+  <pre id="cPreview">Ma fi closing ba3d.</pre>
+  <div class="rowbtns">
+   <button class="btn ghost" onclick="saveClosingDraft(true)">Save draft</button>
+   <button class="btn orange" onclick="submitClosing()">Submit closing</button></div>
+  <button class="btn wa" onclick="wa(closingText())">Eb3at 3al WhatsApp</button>
+  <p class="small">Save draft byedal la tkammel el closing. Submit byrou7 la George / Michel w byedal bayyen bel history.</p></div>
+
+ <div class="card"><h2>Closing history</h2><div id="cHistory"></div></div>
+</section>
+
+<section id="view-my" class="hidden">
+ <div class="card"><h2>My orders</h2><div id="myList"></div></div>
+</section>
+
+<section id="view-dash" class="hidden">
+ <div class="card"><h2>Dashboard</h2><div class="stats" id="dashStats"></div>
+  <div id="dashAlerts"></div></div>
+ <div class="card"><h2>George summary, by supplier</h2><pre id="georgeSum">Ma fi submitted orders.</pre>
+  <div class="rowbtns"><button class="btn wa" onclick="wa(document.getElementById('georgeSum').textContent)">WhatsApp</button>
+  <button class="btn ghost" onclick="exportCSV()">Export CSV</button></div></div>
+ <div class="card"><h2>Consolidation</h2>
+  <div class="seg"><button onclick="setPeriod('day',this)">Day</button><button onclick="setPeriod('week',this)">Week</button><button onclick="setPeriod('month',this)">Month</button></div>
+  <div id="consol"></div></div>
+ <div class="card"><h2>Closing sales el yom</h2><div id="dashClosing"></div></div>
+ <div class="card"><h2>Checklists el yom</h2><div id="dashCheck"></div></div>
+</section>
+</main>
+<nav class="noprint"><div class="in">
+ <button id="nav-home" onclick="show('home')">Home</button>
+ <button id="nav-order" onclick="show('order')">Order</button>
+ <button id="nav-checklist" onclick="show('checklist')">Checklist</button>
+ <button id="nav-transfer" onclick="show('transfer')">Transfer</button>
+ <button id="nav-receiving" onclick="show('receiving')">Receiving</button>
+ <button id="nav-closing" onclick="show('closing')">Closing</button>
+ <button id="nav-my" onclick="show('my')">My orders</button>
+ <button id="nav-dash" onclick="show('dash')">Dashboard</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script>
+const SAGE="SAGE & SAVVY", TBD="Supplier: confirm ma3 George";
+const ITEMS=[
+["Croissant Cheese","Croissant",SAGE],["Croissant Chocolate","Croissant",SAGE],["Croissant Plain","Croissant",TBD],
+["Croissant Almond","Croissant",TBD],["Croissant Thym","Croissant",TBD],["Mini Croissant","Croissant",TBD],
+["Cinnamon Roll","Croissant",TBD],["Spinach Feta Pretzel","Croissant",SAGE],["Turkey & Cheese Pretzel","Croissant",SAGE],
+["Chocolate Cookies","Cookies",SAGE],["Big Chocolate Cookies","Cookies",TBD],["Big Vanilla Cookies","Cookies",TBD],
+["Brownie Cookies","Cookies",TBD],["Bueno Cookies","Cookies",TBD],["Nutella Cookies","Cookies",TBD],
+["Lotus Cookies","Cookies",TBD],["Oreo Cookies","Cookies",TBD],["Pistachio Cookies","Cookies",TBD],
+["Red Velvet Cookies","Cookies",TBD],["Gluten Free Cookies","Cookies",TBD],["Christmas Cookies","Cookies",TBD],
+["Banana Bread","Cake + Muffin",TBD],["Blueberry Muffin","Cake + Muffin",TBD],["Banana Walnut Muffin","Cake + Muffin",TBD],
+["Red Velvet Muffin","Cake + Muffin",TBD],["Vanilla Muffin","Cake + Muffin",TBD],["Chocolate Injected Muffin","Cake + Muffin",SAGE],
+["Brownies","Cake + Muffin",TBD],["Lazy Cake","Cake + Muffin",TBD],["Tiramisu Original","Cake + Muffin",TBD],
+["Tiramisu Flavor","Cake + Muffin",TBD],["Lotus Cheese Cake","Cake + Muffin",TBD],["Custard","Cake + Muffin",TBD],
+["Chocolate Donut","Cake + Muffin",TBD],["Vanilla Donut","Cake + Muffin",TBD],["Scones","Cake + Muffin",TBD],
+["Halloumi Sandwich","Sandwich + Wrap",SAGE],["Halloumi Bagel","Sandwich + Wrap",SAGE],
+["Turkey & Cheese Club","Sandwich + Wrap",SAGE],["Tuna Club","Sandwich + Wrap",SAGE],
+["Chicken Caesar Wrap","Sandwich + Wrap",SAGE],["Chicken Avocado Wrap","Sandwich + Wrap",SAGE],
+["Chicken Fajita Wrap","Sandwich + Wrap",TBD],["Roast Beef Sandwich","Sandwich + Wrap",TBD],
+["Veggie Sandwich","Sandwich + Wrap",TBD],["Mixed Cheese Wrap","Sandwich + Wrap",TBD],["Pizza","Sandwich + Wrap",TBD],
+["Greek Salad","Salad",SAGE],["Tuna Salad","Salad",SAGE],["Chicken Caesar Salad","Salad",SAGE],
+["Chicken Pesto Salad","Salad",TBD],["Crab Salad","Salad",TBD],["Vegan Kale Salad","Salad",TBD],
+// Men talab WhatsApp fe3le (23 Dec): milk, coffee, packaging, retail. Supplier ba3d confirm ma3 George.
+["Full Fat Milk","Milk + Dairy",TBD,"L"],["Lactose Free Milk","Milk + Dairy",TBD,"L"],
+["Skim Milk","Milk + Dairy",TBD,"L"],["Coconut Milk","Milk + Dairy",TBD,"L"],
+["Almond Milk","Milk + Dairy",TBD,"L"],["Oat Milk","Milk + Dairy",TBD,"L"],
+["Coffee Beans","Coffee + Tea + Syrup",TBD],["American Coffee Beans","Coffee + Tea + Syrup",TBD],
+["Mocha","Coffee + Tea + Syrup",TBD],["White Mocha","Coffee + Tea + Syrup",TBD],
+["Vanilla Syrup","Coffee + Tea + Syrup",TBD],["SFC","Coffee + Tea + Syrup",TBD],
+["Green Tea","Coffee + Tea + Syrup",TBD],["Black Tea","Coffee + Tea + Syrup",TBD],
+["Water","Drinks",TBD],["Sparkling Water","Drinks",TBD],
+["Espresso Cups","Packaging",TBD],["Small Hot Cups","Packaging",TBD],
+["Medium Hot Cups","Packaging",TBD],["Large Hot Cups","Packaging",TBD],
+["Cold Cups","Packaging",TBD],["Lids","Packaging",TBD],["Sleeves","Packaging",TBD],
+["Straws","Packaging",TBD],["Handle Bags","Packaging",TBD],["Carry Cups","Packaging",TBD],
+["Napkins","Packaging",TBD],
+["PB Choco Bar","Retail",TBD],["Gemz","Retail",TBD],["2ada7et (Lighters)","Retail",TBD],
+["Cedars Blue","Cigarettes",TBD],["Cedars Silver","Cigarettes",TBD],
+["Marlboro Red","Cigarettes",TBD],["Marlboro Touch","Cigarettes",TBD],["Marlboro Crafted","Cigarettes",TBD]
+].map(a=>({name:a[0],cat:a[1],supplier:a[2],unit:a[3]||""}));
+const ALIASES={"classic tiramisu":"Tiramisu Original","tiramisu":"Tiramisu Original",
+"nutella cookie":"Nutella Cookies","bueno cookie":"Bueno Cookies","chocolate cookie":"Chocolate Cookies",
+"beans":"Coffee Beans","coffee bean":"Coffee Beans","american beans":"American Coffee Beans",
+"full fat":"Full Fat Milk","lactose free":"Lactose Free Milk","skim":"Skim Milk","coconut":"Coconut Milk",
+"vanilla":"Vanilla Syrup","2ada7et":"2ada7et (Lighters)","lighters":"2ada7et (Lighters)","lighter":"2ada7et (Lighters)",
+"espresso cup":"Espresso Cups","small hot cup":"Small Hot Cups","medium hot cup":"Medium Hot Cups",
+"handle bag":"Handle Bags","carry cup":"Carry Cups","sleeve":"Sleeves","gemz":"Gemz","sfc":"SFC"};
+
+const BRANCHES=["Kaslik","Dekwaneh","Jounieh"];
+const CHECKS={
+ opening:[["El machine jehze w naddafe","Espresso machine, grinder, steam"],
+ ["El halib w el dates","Check expiry, FIFO, el adim la oddam"],
+ ["El pastry wosol w n3ad","Quantity vs el order, far2 = note"],
+ ["POS w el cash jehzin","Float, card machine, receipt paper"],
+ ["El display w el tables naddaf","Counter, tables, floor, WC"],
+ ["Stock el yom bayyen","Cups, sleeves, sugar, napkins ma na2sin"]],
+ closing:[["El machine naddafe w msakkara","Backflush, milk lines, grinder"],
+ ["El pastry el ba2e n3ad","Waste quantity bel note"],
+ ["El cash n3ad w tsakkar","POS close, far2 = note"],
+ ["El halib w el dates","Expiry la bukra, FIFO"],
+ ["El order la bukra nba3at","Submit la George abel ma temshi"],
+ ["El mahal msakkar mazbout","Lights, AC, fridge, door"]]};
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+let branch=localStorage.getItem("mo_branch")||"Kaslik";
+let role=localStorage.getItem("mo_role")||"staff";
+let cat="", checkType="opening", period="day", tTo="Dekwaneh";
+let qty={}, tQty={}, waste=[], wasteCat="Food", noWaste=false;
+function db(){try{return JSON.parse(localStorage.getItem("mo_db")||'{"orders":[],"transfers":[],"checks":[],"closings":[]}')}catch(e){return{orders:[],transfers:[],checks:[],closings:[]}}}
+function saveDb(d){d.closings=d.closings||[];localStorage.setItem("mo_db",JSON.stringify(d))}
+// migrate pilot orders
+(function(){const d=db();if(d.orders.length)return;
+ try{const old=JSON.parse(localStorage.getItem("mt_orders_v2")||"[]");
+  if(old.length){d.orders=old;saveDb(d)}}catch(e){}})();
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2200)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function wa(text){window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
+$("who").value=localStorage.getItem("mo_who")||"";
+$("who").oninput=()=>localStorage.setItem("mo_who",$("who").value);
+$("odate").value=today();
+
+function setRole(r){role=r;localStorage.setItem("mo_role",r);renderAll()}
+function setBranch(b){saveDraft(false);saveClosingDraft(false);branch=b;localStorage.setItem("mo_branch",b);loadDraft();loadClosingDraft();renderAll()}
+function show(v){if(v==="dash"&&role!=="admin"){alert("El dashboard la George, Michel w Elias bass.");return}
+ for(const s of["home","order","checklist","transfer","receiving","closing","my","dash"]){
+  $("view-"+s).classList.toggle("hidden",s!==v);$("nav-"+s).classList.toggle("on",s===v)}
+ window.scrollTo(0,0);renderAll()}
+
+function draftOf(d,b){return d.orders.find(o=>o.branch===b&&o.status==="draft")}
+function loadDraft(){const o=draftOf(db(),branch);qty={};
+ if(o)for(const x of o.items)qty[x.name]=x.q}
+function lines(store){return ITEMS.filter(i=>store[i.name]>0).map(i=>({name:i.name,cat:i.cat,supplier:i.supplier,unit:i.unit||"",q:store[i.name],received:null}))}
+function saveDraft(tell){const items=lines(qty);const d=db();let o=draftOf(d,branch);
+ if(!items.length){if(o){d.orders=d.orders.filter(x=>x!==o);saveDb(d)}if(tell)alert("7ot quantity awwal.");return null}
+ if(!o){o={id:Date.now(),no:"ORD-"+(1001+d.orders.length),branch:branch,status:"draft",created:today()};d.orders.push(o)}
+ o.items=items;o.date=$("odate").value||today();o.who=$("who").value;saveDb(d);
+ if(tell)toast("Draft saved, byedal hon");return o}
+function deleteDraft(){if(!confirm("Temsa7 el draft?"))return;qty={};
+ const d=db();d.orders=d.orders.filter(o=>!(o.branch===branch&&o.status==="draft"));saveDb(d);renderAll();toast("Draft nmasa7")}
+
+// ---- shared sheets sync (Meetup Ops live) ----
+function staffCode(){let c=localStorage.getItem("mo_code")||"";return c}
+function sync(payload){
+  payload.code=staffCode();
+  const url=(window.MEETUP_OPS_API||"").trim();
+  if(!url){const q=JSON.parse(localStorage.getItem("mo_queue")||"[]");q.push(payload);
+    localStorage.setItem("mo_queue",JSON.stringify(q));
+    toast("Saved 3al telephone. Backend ba3d ma nwasal, ra7 yenba3at bas yousal el link.");return}
+  fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
+   .then(r=>r.json()).then(r=>{if(r.ok)toast("Wsoul 3al sheet ("+r.status+")");
+     else alert("Sheet ma 2ebel: "+r.error)})
+   .catch(()=>{const q=JSON.parse(localStorage.getItem("mo_queue")||"[]");q.push(payload);
+     localStorage.setItem("mo_queue",JSON.stringify(q));toast("Ma fi internet, n7afaz w byerja3 yenba3at")});
+}
+function flushQueue(){const url=(window.MEETUP_OPS_API||"").trim();if(!url)return;
+  const q=JSON.parse(localStorage.getItem("mo_queue")||"[]");if(!q.length)return;
+  localStorage.setItem("mo_queue","[]");q.forEach(sync)}
+
+function submitOrder(){const o=saveDraft(false);if(!o){alert("7ot quantity awwal.");return}
+ const d=db();const x=d.orders.find(y=>y.id===o.id);x.status="submitted";x.submittedAt=today();saveDb(d);
+ qty={};toast("Submitted la George");sync({action:"order",branch:x.branch,date:x.date||today(),by:x.who,ref:x.no,items:x.items.map(i=>({item:i.name,category:i.cat,supplier:i.supplier,qty:i.q}))});wa(orderTextOf(x));renderAll()}
+function orderTextOf(o){return "Meetup order "+o.no+"\nBranch: "+o.branch+"\nDate: "+(o.date||today())+
+ "\nOrdered by: "+(o.who||"")+"\n\n"+o.items.map(x=>x.q+(x.unit?" "+x.unit:"")+" x "+x.name).join("\n")+
+ "\n\nTotal: "+o.items.length+" items, "+o.items.reduce((s,x)=>s+x.q,0)+" quantity"}
+function orderText(){const items=lines(qty);if(!items.length)return "Ma fi order ba3d.";
+ return orderTextOf({no:"(draft)",branch:branch,date:$("odate").value,who:$("who").value,items:items})}
+
+// paste parse
+function norm(t){return (t||"").toLowerCase().replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu," ")
+ .replace(/[.,;:!?()\[\]"']/g," ").replace(/\s+/g," ").trim()}
+function singular(t){return t.split(" ").map(w=>w.length>3&&w.endsWith("s")?w.slice(0,-1):w).join(" ")}
+function matchItem(raw){const n=norm(raw),m={};
+ for(const it of ITEMS){m[norm(it.name)]=it.name;m[singular(norm(it.name))]=it.name}
+ for(const k in ALIASES)if(ITEMS.some(i=>i.name===ALIASES[k]))m[k]=ALIASES[k];
+ if(m[n])return m[n];if(m[singular(n)])return m[singular(n)];
+ let best=null,bs=0;const toks=new Set(singular(n).split(" "));
+ for(const it of ITEMS){const itoks=singular(norm(it.name)).split(" ");
+  const score=itoks.filter(w=>toks.has(w)).length/Math.max(itoks.length,toks.size);
+  if(score>bs){bs=score;best=it.name}}
+ return bs>=0.6?best:null}
+function pasteOrder(){let added=0,assumed=[];
+ for(let line of $("paste").value.split(/\n+/)){line=line.trim().replace(/^[-*•]\s*/,"");if(!line)continue;
+  let name,q,mm;
+  if(mm=line.match(/^(\d+(?:\.\d+)?)\s*(?:x|×)?\s+(.+)$/i)){q=parseFloat(mm[1]);name=mm[2]}
+  else if(mm=line.match(/^(.+?)\s*(?:x|×)?\s*(\d+(?:\.\d+)?)\s*(l|liter|liters|kg|g|pack|packs|box|pcs)?$/i)){name=mm[1];q=parseFloat(mm[2])}
+  else{name=line;q=1;assumed.push(line)}
+  const hit=matchItem(name);
+  if(hit){qty[hit]=(qty[hit]||0)+q;added++}
+  else alert("Ma la2ayt: "+line+" (confirm ma3 George)")}
+ $("paste").value="";saveDraft(false);renderAll();
+ toast(added+" items nzado"+(assumed.length?", bala quantity = 1":""))}
+
+function itemRow(i,store,fn){const q=store[i.name]||0;
+ return '<div class="item'+(q?" has":"")+'"><div class="nm"><b>'+esc(i.name)+'</b><span>'+esc(i.cat)+(i.unit?" &middot; "+esc(i.unit):"")+'</span></div>'+
+ '<div class="qty"><button class="minus" onclick="'+fn+'(\''+esc(i.name).replace(/'/g,"\\'")+'\',-1)">&minus;</button>'+
+ '<output onclick="'+fn+'Qty(\''+esc(i.name).replace(/'/g,"\\'")+'\')">'+q+'</output>'+
+ '<button onclick="'+fn+'(\''+esc(i.name).replace(/'/g,"\\'")+'\',1)">+</button></div></div>'}
+function bump(n,d){qty[n]=Math.max(0,(qty[n]||0)+d);saveDraft(false);renderItems();renderPreview()}
+function bumpQty(n){const v=prompt(n+" quantity:",qty[n]||0);if(v===null)return;
+ qty[n]=Math.max(0,parseFloat(v)||0);saveDraft(false);renderItems();renderPreview()}
+function tbump(n,d){tQty[n]=Math.max(0,(tQty[n]||0)+d);renderTransferItems()}
+function tbumpQty(n){const v=prompt(n+" quantity:",tQty[n]||0);if(v===null)return;
+ tQty[n]=Math.max(0,parseFloat(v)||0);renderTransferItems()}
+function renderItems(){const s=norm($("search").value);
+ $("items").innerHTML=ITEMS.filter(i=>(!cat||i.cat===cat)&&(!s||norm(i.name).includes(s)))
+  .map(i=>itemRow(i,qty,"bump")).join("")||'<p class="small">Ma fi items.</p>'}
+function renderPreview(){const items=lines(qty);
+ $("preview").textContent=items.length?orderText():"Ma fi shi ba3d."}
+function renderTransferItems(){const s=norm($("tSearch").value);
+ $("tItems").innerHTML=ITEMS.filter(i=>!s||norm(i.name).includes(s)).slice(0,60)
+  .map(i=>itemRow(i,tQty,"tbump")).join("");
+ const items=lines(tQty);
+ $("tPreview").textContent=items.length?"Transfer Kaslik -> "+tTo+"\n"+items.map(x=>x.q+" x "+x.name).join("\n"):"Ma fi shi ba3d."}
+function createTransfer(){const items=lines(tQty);if(!items.length){alert("7ot quantity awwal.");return}
+ const d=db();const t={id:Date.now(),no:"TR-"+(1001+d.transfers.length),from:"Kaslik",to:tTo,
+  status:"transit",date:today(),who:$("who").value,items:items};
+ d.transfers.push(t);saveDb(d);tQty={};toast(t.no+" in transit");sync({action:"transfer",branch:"Kaslik",from:"Kaslik",to:t.to,date:t.date,by:t.who,ref:t.no,items:items.map(i=>({item:i.name,qty:i.q}))});
+ wa("Meetup transfer "+t.no+"\nKaslik -> "+tTo+"\nDate: "+t.date+"\n\n"+
+  items.map(x=>x.q+" x "+x.name).join("\n")+"\n\nBas yousal, confirm el receiving.");renderAll()}
+
+// checklist
+function checkKey(){return branch+"|"+today()+"|"+checkType}
+function checkState(){try{return JSON.parse(localStorage.getItem("mo_ck_"+checkKey())||"{}")}catch(e){return{}}}
+function setCheck(t){checkType=t;renderCheck()}
+function toggleCheck(i,el){const s=checkState();s[i]=el.checked;
+ localStorage.setItem("mo_ck_"+checkKey(),JSON.stringify(s));renderCheck()}
+function renderCheck(){$("ck-opening").classList.toggle("on",checkType==="opening");
+ $("ck-closing").classList.toggle("on",checkType==="closing");
+ const s=checkState(),list=CHECKS[checkType],done=list.filter((_,i)=>s[i]).length;
+ $("ckMeta").textContent=branch+" - "+today()+" - "+done+"/"+list.length+" done";
+ $("ckProg").style.width=(done/list.length*100)+"%";
+ $("ckList").innerHTML=list.map((c,i)=>'<label class="check'+(s[i]?" done":"")+'">'+
+  '<input type="checkbox" '+(s[i]?"checked":"")+' onchange="toggleCheck('+i+',this)">'+
+  '<span><b>'+esc(c[0])+'</b><small>'+esc(c[1])+'</small></span></label>').join("")}
+function checkText(){const s=checkState(),list=CHECKS[checkType];
+ return "Meetup "+checkType+" checklist\nBranch: "+branch+"\nDate: "+today+"\nBy: "+$("who").value+"\n\n"+
+  list.map((c,i)=>(s[i]?"[x] ":"[ ] ")+c[0]).join("\n")+
+  ($("ckNote").value?"\n\nNote: "+$("ckNote").value:"")}
+function submitCheck(){const s=checkState(),list=CHECKS[checkType];
+ const done=list.filter((_,i)=>s[i]).length;
+ if(done<list.length&&!confirm(done+"/"+list.length+" bass. Submit heik?"))return;
+ const d=db();d.checks=d.checks.filter(c=>!(c.branch===branch&&c.date===today()&&c.type===checkType));
+ d.checks.push({branch:branch,date:today(),type:checkType,who:$("who").value,done:done,total:list.length,note:$("ckNote").value});
+ saveDb(d);toast("Checklist submitted");sync({action:"checklist",branch:branch,date:today(),type:checkType,by:$("who").value,ref:"CK-"+branch+"-"+today()+"-"+checkType,tasks:list.map((c,i)=>({task:c[0],done:!!s[i],note:$("ckNote").value}))});renderAll()}
+
+// receiving + my orders
+function recvForm(kind,id,items){return items.map((x,i)=>
+ '<div class="recvrow"><span>'+esc(x.name)+' <small class="small">(ordered '+x.q+')</small></span>'+
+ '<input type="number" min="0" step="any" id="rv-'+kind+'-'+id+'-'+i+'" value="'+x.q+'"></div>').join("")+
+ '<button class="btn" onclick="confirmRecv(\''+kind+'\','+id+')">Confirm receiving</button>'}
+function confirmRecv(kind,id){const d=db();
+ const arr=kind==="order"?d.orders:d.transfers;const o=arr.find(x=>x.id===id);if(!o)return;
+ let diffs=[];
+ o.items.forEach((x,i)=>{x.received=parseFloat($("rv-"+kind+"-"+id+"-"+i).value)||0;
+  if(x.received!==x.q)diffs.push(x.name+": ordered "+x.q+", received "+x.received)});
+ o.status="received";o.receivedAt=today();saveDb(d);toast("Receiving confirmed");sync({action:"receiving",branch:o.branch||o.to,date:today(),by:$("who").value,ref:"RCV-"+o.no,orderRef:o.no,items:o.items.map(x=>({item:x.name,received:x.received}))});
+ if(diffs.length)wa("FAR2 receiving "+o.no+" ("+(o.branch||o.to)+")\n"+diffs.join("\n"));
+ renderAll()}
+function repeatOrder(id){const o=db().orders.find(x=>x.id===id);if(!o)return;
+ qty={};for(const x of o.items)qty[x.name]=x.q;saveDraft(false);show("order");toast("Order n3ad ka draft")}
+function deleteOrder(id){const d=db();const o=d.orders.find(x=>x.id===id);if(!o||o.status==="received")return;
+ if(o.status==="submitted"){if(role!=="admin"){alert("Admin bass.");return}
+  if(prompt("Ekteb DELETE la t2akked:")!=="DELETE")return}
+ else if(!confirm("Temsa7 el draft?"))return;
+ d.orders=d.orders.filter(x=>x.id!==id);saveDb(d);loadDraft();renderAll();toast("Nmasa7")}
+function orderBox(o,admin){const diff=o.items.some(x=>x.received!==null&&x.received!==x.q);
+ return '<div class="obox"><b>'+o.no+'</b> '+esc(o.branch)+' <span class="pill '+o.status+'">'+
+  (o.status==="draft"?"Draft":o.status==="submitted"?"Submitted - awaiting delivery":"Received")+'</span>'+
+  (diff?' <span class="pill diff">FAR2</span>':"")+
+  '<div class="small">'+esc(o.date||o.created||"")+' - '+esc(o.who||"")+'</div>'+
+  '<div class="small">'+o.items.map(x=>x.q+" x "+esc(x.name)+
+   (x.received!==null&&x.received!==x.q?" (received "+x.received+")":"")).join("<br>")+'</div>'+
+  '<div class="rowbtns"><button class="btn ghost" onclick="repeatOrder('+o.id+')">Repeat order</button>'+
+  (o.status!=="received"?'<button class="btn ghost" onclick="deleteOrder('+o.id+')">Delete'+(o.status==="submitted"?" (admin)":" draft")+'</button>':"")+
+  '</div></div>'}
+function renderMy(){const d=db();const list=d.orders.filter(o=>role==="admin"||o.branch===branch).slice().reverse();
+ $("myList").innerHTML=list.length?list.map(o=>orderBox(o)).join(""):'<p class="small">Ma fi orders ba3d.</p>'}
+function renderReceiving(){const d=db();let h="";
+ for(const o of d.orders.filter(o=>o.status==="submitted"&&(role==="admin"||o.branch===branch)))
+  h+='<div class="obox"><b>'+o.no+'</b> '+esc(o.branch)+' <span class="pill submitted">Awaiting delivery</span>'+recvForm("order",o.id,o.items)+'</div>';
+ for(const t of d.transfers.filter(t=>t.status==="transit"&&(role==="admin"||t.to===branch)))
+  h+='<div class="obox"><b>'+t.no+'</b> Kaslik -&gt; '+esc(t.to)+' <span class="pill transit">In transit</span>'+recvForm("transfer",t.id,t.items)+'</div>';
+ $("recvList").innerHTML=h||'<p class="small">Ma fi shi awaiting delivery.</p>'}
+function renderTransfers(){const d=db();
+ $("tList").innerHTML=d.transfers.slice().reverse().map(t=>{
+  const diff=t.items.some(x=>x.received!==null&&x.received!==x.q);
+  const late=t.status==="transit"&&(Date.now()-t.id>86400000);
+  return '<div class="obox"><b>'+t.no+'</b> Kaslik -&gt; '+esc(t.to)+
+  ' <span class="pill '+(t.status==="transit"?"transit":"received")+'">'+(t.status==="transit"?"In transit":"Received")+'</span>'+
+  (diff?' <span class="pill diff">FAR2</span>':"")+(late?' <span class="pill diff">+24h</span>':"")+
+  '<div class="small">'+esc(t.date)+' - '+t.items.map(x=>x.q+" x "+esc(x.name)).join(", ")+'</div></div>'}).join("")
+  ||'<p class="small">Ma fi transfers ba3d.</p>'}
+
+// dashboard
+function setPeriod(p,el){period=p;renderDash()}
+function periodKey(date){if(period==="month")return date.slice(0,7);
+ if(period==="week"){const d=new Date(date);d.setDate(d.getDate()-((d.getDay()+6)%7));return "week "+d.toISOString().slice(0,10)}
+ return date}
+function renderDash(){const d=db();
+ const awaiting=d.orders.filter(o=>o.status==="submitted").length;
+ const transit=d.transfers.filter(t=>t.status==="transit");
+ const late=transit.filter(t=>Date.now()-t.id>86400000).length;
+ const diffs=[...d.orders,...d.transfers].filter(o=>o.items.some(x=>x.received!==null&&x.received!==x.q)).length;
+ const ckToday=d.checks.filter(c=>c.date===today());
+ $("dashStats").innerHTML=
+  '<div class="stat"><b>'+d.orders.filter(o=>o.date===today()&&o.status!=="draft").length+'</b><span>Orders el yom</span></div>'+
+  '<div class="stat"><b>'+awaiting+'</b><span>Awaiting delivery</span></div>'+
+  '<div class="stat"><b>'+transit.length+'</b><span>Transfers in transit</span></div>'+
+  '<div class="stat"><b>'+ckToday.length+'/6</b><span>Checklists el yom (3 branches x opening/closing)</span></div>';
+ $("dashAlerts").innerHTML=(late?'<p><span class="pill diff">ALERT</span> '+late+' transfer +24h ma t2akkad, la Michel + George.</p>':"")+
+  (diffs?'<p><span class="pill diff">FAR2</span> '+diffs+' order/transfer fi far2 receiving.</p>':"");
+ // George summary by supplier
+ const sub=d.orders.filter(o=>o.status==="submitted");const bySup={};
+ for(const o of sub)for(const x of o.items){bySup[x.supplier]=bySup[x.supplier]||{};
+  const k=x.name;bySup[x.supplier][k]=bySup[x.supplier][k]||{total:0,br:{}};
+  bySup[x.supplier][k].total+=x.q;bySup[x.supplier][k].br[o.branch]=(bySup[x.supplier][k].br[o.branch]||0)+x.q}
+ $("georgeSum").textContent=sub.length?Object.keys(bySup).map(sup=>sup+"\n"+
+  Object.keys(bySup[sup]).map(n=>{const v=bySup[sup][n];
+   return v.total+" x "+n+" ("+Object.keys(v.br).map(b=>b+" "+v.br[b]).join(", ")+")"}).join("\n")).join("\n\n")
+  :"Ma fi submitted orders.";
+ // consolidation
+ const rows={};
+ for(const o of d.orders.filter(o=>o.status!=="draft")){
+  const k=periodKey(o.date||o.created||today())+"|"+o.branch;
+  rows[k]=rows[k]||{orders:0,q:0,recv:0,diff:0};rows[k].orders++;
+  for(const x of o.items){rows[k].q+=x.q;if(x.received!==null){rows[k].recv+=x.received;rows[k].diff+=x.received-x.q}}}
+ $("consol").innerHTML='<table><tr><th>'+period+'</th><th>Branch</th><th>Orders</th><th>Ordered</th><th>Received</th><th>Far2</th></tr>'+
+  Object.keys(rows).sort().reverse().map(k=>{const[a,b]=k.split("|"),r=rows[k];
+   return "<tr><td>"+a+"</td><td>"+b+"</td><td>"+r.orders+"</td><td>"+r.q+"</td><td>"+r.recv+"</td><td>"+r.diff+"</td></tr>"}).join("")+"</table>";
+ const clToday=(d.closings||[]).filter(c=>c.date===today()&&c.status==="submitted");
+ $("dashClosing").innerHTML=BRANCHES.map(b=>{const c=clToday.find(x=>x.branch===b);
+  if(!c)return "<p>"+b+': <span class="pill diff">ma n3amal ba3d</span></p>';
+  const f=c.far2USD||c.far2LL;
+  return "<p><b>"+b+"</b> Net "+fmtLL(c.netLL)+(c.netUSD?" + "+fmtUSD(c.netUSD):"")+
+   " | ADT "+(c.adt||0)+" | Credit "+fmtUSD(c.creditUSD)+(c.creditLL?" + "+fmtLL(c.creditLL):"")+
+   " | Toters "+fmtLL(c.toters)+" | NokNok "+fmtLL(c.noknok)+
+   " | Cash on hand "+fmtUSD(c.countUSD)+" + "+fmtLL(c.countLL)+
+   " | Wastage: "+((c.wastage&&c.wastage.length)?esc(wasteSummary(c.wastage)):(c.noWaste?"ma fi":"ma tsajjal"))+
+   (f?' <span class="pill diff">FAR2 drawer</span>':' <span class="pill received">Drawer mazbout</span>')+"</p>"}).join("");
+ $("dashCheck").innerHTML=BRANCHES.map(b=>["opening","closing"].map(t=>{
+  const c=ckToday.find(x=>x.branch===b&&x.type===t);
+  return "<p>"+b+" "+t+": "+(c?'<span class="pill received">'+c.done+"/"+c.total+" - "+esc(c.who)+"</span>":'<span class="pill diff">ma n3amal ba3d</span>')+"</p>"}).join("")).join("")}
+function exportCSV(){const d=db();let csv="type,no,branch,status,date,item,supplier,ordered,received,far2\n";
+ const add=(type,o,br)=>o.items.forEach(x=>{csv+=[type,o.no,br,o.status,o.date||"",'"'+x.name+'"','"'+x.supplier+'"',x.q,
+  x.received===null?"":x.received,x.received===null?"":x.received-x.q].join(",")+"\n"});
+ d.orders.forEach(o=>add("order",o,o.branch));d.transfers.forEach(t=>add("transfer",t,t.to));
+ csv+="\nclosing,no,branch,status,date,netLL,netUSD,adt,cashUSD,cashLL,creditUSD,creditLL,totersLL,noknokLL,pettyUSD,pettyLL,exUsdOut,exLLIn,exLLOut,exUsdIn,floatUSD,floatLL,countUSD,countLL,far2USD,far2LL,rate,who\n";
+ (d.closings||[]).forEach(c=>{csv+=["closing",c.no,c.branch,c.status,c.date,c.netLL,c.netUSD,c.adt,c.cashUSD,c.cashLL,c.creditUSD,c.creditLL,c.toters,c.noknok,c.pettyUSD,c.pettyLL,c.exUsdOut,c.exLLIn,c.exLLOut,c.exUsdIn,c.floatUSD,c.floatLL,c.countUSD,c.countLL,c.far2USD,c.far2LL,c.rate,'"'+(c.who||"")+'"'].join(",")+"\n"});
+ csv+="\nwastage,closingNo,branch,status,date,cat,item,quantity,reason,note,who\n";
+ (d.closings||[]).forEach(c=>{(c.wastage||[]).forEach(x=>{csv+=["wastage",c.no,c.branch,c.status,c.date,x.cat,'"'+x.name+'"',x.q,'"'+x.reason+'"','"'+(x.note||"")+'"','"'+(c.who||"")+'"'].join(",")+"\n"});
+  if(c.noWaste)csv+=["wastage",c.no,c.branch,c.status,c.date,"none","ma fi wastage",0,"","",""].join(",")+"\n"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="meetup-ops.csv";a.click()}
+
+
+// wastage, food + drinks (night form)
+const WASTE_FOOD_CATS=["Croissant","Cookies","Cake + Muffin","Sandwich + Wrap","Salad","Retail"];
+const WASTE_DRINKS=["Espresso","Americano","Cappuccino","Latte","Flat White","Mocha (drink)","Hot Chocolate","Iced Latte","Iced Americano","Iced Mocha","Green Tea (drink)","Black Tea (drink)","Fresh Juice","Water","Sparkling Water","Full Fat Milk","Lactose Free Milk","Skim Milk","Coconut Milk","Almond Milk","Oat Milk"];
+function wasteItems(){return wasteCat==="Food"?ITEMS.filter(i=>WASTE_FOOD_CATS.includes(i.cat)).map(i=>i.name):WASTE_DRINKS}
+function setWasteCat(c){wasteCat=c;renderWaste()}
+function toggleNoWaste(){noWaste=$("w_none").checked;if(noWaste&&waste.length&&!confirm("Fi wastage msajjal. Temsa7o w t2akked ma fi wastage?")){$("w_none").checked=false;noWaste=false;return}
+ if(noWaste)waste=[];renderWaste();calcClosing()}
+function addWaste(){const q=parseFloat($("w_qty").value)||0;
+ if(q<=0){alert("7ot el quantity.");return}
+ waste.push({name:$("w_item").value,cat:wasteCat,q:q,reason:$("w_reason").value,note:$("w_note").value});
+ noWaste=false;$("w_none").checked=false;$("w_qty").value="";$("w_note").value="";
+ renderWaste();calcClosing();toast("Wastage nzad")}
+function delWaste(i){waste.splice(i,1);renderWaste();calcClosing()}
+function wasteSummary(w){if(!w||!w.length)return"";
+ const f=w.filter(x=>x.cat==="Food"),dr=w.filter(x=>x.cat==="Drinks");
+ const tot=a=>a.reduce((s,x)=>s+x.q,0);
+ return (f.length?"Food "+tot(f)+" quantity, "+f.length+" items":"")+(f.length&&dr.length?" | ":"")+(dr.length?"Drinks "+tot(dr)+" quantity, "+dr.length+" items":"")}
+function renderWaste(){if(!$("w_item"))return;
+ $("w-food").classList.toggle("on",wasteCat==="Food");
+ $("w-drinks").classList.toggle("on",wasteCat==="Drinks");
+ const cur=$("w_item").value;
+ $("w_item").innerHTML=wasteItems().map(n=>'<option'+(n===cur?" selected":"")+'>'+esc(n)+'</option>').join("");
+ $("w_none").checked=noWaste;
+ $("wNoneBox").classList.toggle("done",noWaste);
+ $("wForm").style.display=noWaste?"none":"";
+ $("wList").innerHTML=waste.map((x,i)=>'<div class="item"><div class="nm"><b>'+x.q+" x "+esc(x.name)+'</b><span>'+esc(x.cat)+" - "+esc(x.reason)+(x.note?" - "+esc(x.note):"")+'</span></div>'+
+  '<button class="btn ghost" style="width:auto;padding:9px 16px" onclick="delWaste('+i+')">Delete</button></div>').join("");
+ $("wTotal").innerHTML=noWaste?"<b>Ma fi wastage el yom.</b>":
+  waste.length?"<b>Wastage total:</b> "+wasteSummary(waste):"Ma tsajjal wastage ba3d. Zid el items, aw 3allim ma fi wastage."}
+
+// closing sales + drawer
+const CFIELDS=["rate","netLL","netUSD","adt","cashUSD","cashLL","creditUSD","creditLL","toters","noknok","totersUSD","noknokUSD","pettyUSD","pettyLL","exUsdOut","exLLIn","exLLOut","exUsdIn","floatUSD","floatLL","countUSD","countLL"];
+function num(id){return parseFloat(($(id)||{}).value)||0}
+function fmtLL(v){return Math.round(v||0).toLocaleString("en-US")+" L.L."}
+function fmtUSD(v){return (Math.round((v||0)*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" USD"}
+function closingData(){const o={branch:branch,date:$("cDate").value||today(),who:$("who").value,
+ pettyNote:$("c_pettyNote").value,note:$("c_note").value,wastage:waste.slice(),noWaste:noWaste};
+ for(const f of CFIELDS)o[f]=num("c_"+f);
+ o.expectedUSD=o.floatUSD+o.cashUSD-o.pettyUSD-o.exUsdOut+o.exUsdIn;
+ o.expectedLL=o.floatLL+o.cashLL-o.pettyLL+o.exLLIn-o.exLLOut;
+ o.far2USD=Math.round((o.countUSD-o.expectedUSD)*100)/100;
+ o.far2LL=Math.round(o.countLL-o.expectedLL);
+ o.breakLL=o.cashLL+o.creditLL+o.toters+o.noknok;
+ o.breakUSD=o.cashUSD+o.creditUSD+o.totersUSD+o.noknokUSD;
+ o.breakTotalLL=o.rate?o.breakLL+o.breakUSD*o.rate:null;
+ o.netTotalLL=o.rate?o.netLL+o.netUSD*o.rate:(o.netUSD?null:o.netLL);
+ o.avgLL=o.adt&&o.netTotalLL?o.netTotalLL/o.adt:0;
+ return o}
+function calcClosing(){if(!$("cDate"))return;const c=closingData();
+ $("c_avg").value=c.avgLL?fmtLL(c.avgLL):"";
+ let sh="Breakdown: Cash "+fmtUSD(c.cashUSD)+" + "+fmtLL(c.cashLL)+
+  " | Credit "+fmtUSD(c.creditUSD)+(c.creditLL?" + "+fmtLL(c.creditLL):"")+
+  " | Toters "+fmtLL(c.toters)+(c.totersUSD?" + "+fmtUSD(c.totersUSD):"")+
+  " | NokNok "+fmtLL(c.noknok)+(c.noknokUSD?" + "+fmtUSD(c.noknokUSD):"");
+ if(c.breakTotalLL!==null)sh+="<br><b>Breakdown total: "+fmtLL(c.breakTotalLL)+"</b>";
+ if(c.netTotalLL!==null&&(c.netLL||c.netUSD)){
+  const d=Math.round(c.breakTotalLL-c.netTotalLL);
+  sh+="<br>Net sales: "+fmtLL(c.netTotalLL)+" | Far2 breakdown vs net: <b>"+fmtLL(d)+"</b>"+
+   (d?" (check el numbers aw el rate)":" mazbout")}
+ else if(c.breakUSD&&!c.rate)sh+="<br>7ot el exchange rate la n2aren el breakdown ma3 el net sales.";
+ $("cSalesBox").innerHTML=sh;
+ $("cSalesBox").classList.toggle("bad",!!(c.netTotalLL!==null&&(c.netLL||c.netUSD)&&Math.round(c.breakTotalLL-c.netTotalLL)));
+ const bad=!!(c.far2USD||c.far2LL);
+ $("cDrawerBox").innerHTML=
+  "Expected drawer: <b>"+fmtUSD(c.expectedUSD)+" + "+fmtLL(c.expectedLL)+"</b><br>"+
+  "Cash on hand counted: <b>"+fmtUSD(c.countUSD)+" + "+fmtLL(c.countLL)+"</b><br>"+
+  (bad?"<b>FAR2: "+fmtUSD(c.far2USD)+" / "+fmtLL(c.far2LL)+"</b> (counted minus expected) Ektoub el sabab bel note."
+      :"<b>Drawer mazbout, ma fi far2.</b>");
+ $("cDrawerBox").classList.toggle("bad",bad);
+ $("cPreview").textContent=closingTextOf(c)}
+function closingTextOf(c){return "Meetup closing "+c.branch+"\nDate: "+c.date+"\nBy: "+(c.who||"")+
+ "\n\nNet sales: "+fmtLL(c.netLL)+(c.netUSD?" + "+fmtUSD(c.netUSD):"")+
+ "\nADT: "+(c.adt||0)+(c.avgLL?" | Average ticket: "+fmtLL(c.avgLL):"")+
+ "\nCash: "+fmtUSD(c.cashUSD)+" + "+fmtLL(c.cashLL)+
+ "\nCredit: "+fmtUSD(c.creditUSD)+(c.creditLL?" + "+fmtLL(c.creditLL):"")+
+ "\nToters: "+fmtLL(c.toters)+(c.totersUSD?" + "+fmtUSD(c.totersUSD):"")+
+ "\nNokNok: "+fmtLL(c.noknok)+(c.noknokUSD?" + "+fmtUSD(c.noknokUSD):"")+
+ "\nPetty cash paid: "+fmtUSD(c.pettyUSD)+" + "+fmtLL(c.pettyLL)+
+ (c.pettyNote?"\nPetty details:\n"+c.pettyNote:"")+
+ ((c.exUsdOut||c.exLLIn)?"\nExchange USD -> L.L.: "+fmtUSD(c.exUsdOut)+" out, "+fmtLL(c.exLLIn)+" in":"")+
+ ((c.exLLOut||c.exUsdIn)?"\nExchange L.L. -> USD: "+fmtLL(c.exLLOut)+" out, "+fmtUSD(c.exUsdIn)+" in":"")+
+ "\n\nOpening float: "+fmtUSD(c.floatUSD)+" + "+fmtLL(c.floatLL)+
+ "\nExpected drawer: "+fmtUSD(c.expectedUSD)+" + "+fmtLL(c.expectedLL)+
+ "\nCash on hand: "+fmtUSD(c.countUSD)+" + "+fmtLL(c.countLL)+
+ "\nFar2 drawer: "+fmtUSD(c.far2USD)+" / "+fmtLL(c.far2LL)+
+ ((c.wastage&&c.wastage.length)?"\n\nWastage:\n"+c.wastage.map(x=>x.q+" x "+x.name+" ("+x.cat+", "+x.reason+(x.note?", "+x.note:"")+")").join("\n")+"\nWastage total: "+wasteSummary(c.wastage):(c.noWaste?"\n\nWastage: ma fi wastage el yom":""))+
+ (c.note?"\nNote: "+c.note:"")}
+function closingText(){return closingTextOf(closingData())}
+function closingHasData(c){return CFIELDS.some(f=>c[f])||c.pettyNote||c.note||(c.wastage&&c.wastage.length)||c.noWaste}
+function saveClosingDraft(tell){if(!$("cDate"))return null;const c=closingData();const d=db();
+ let o=(d.closings||[]).find(x=>x.branch===branch&&x.date===c.date&&x.status==="draft");
+ if(!closingHasData(c)){if(tell)alert("7ot el sales awwal.");return null}
+ if(!o){o={id:Date.now(),no:"CLS-"+(1001+(d.closings||[]).length),status:"draft"};d.closings=d.closings||[];d.closings.push(o)}
+ Object.assign(o,c);saveDb(d);if(tell)toast("Closing draft saved");renderClosingHistory();return o}
+function loadClosingDraft(){if(!$("cDate"))return;if(!$("cDate").value)$("cDate").value=today();
+ const o=(db().closings||[]).find(x=>x.branch===branch&&x.date===$("cDate").value&&x.status==="draft");
+ for(const f of CFIELDS)$("c_"+f).value=o&&o[f]?o[f]:"";
+ $("c_pettyNote").value=o?o.pettyNote||"":"";$("c_note").value=o?o.note||"":"";
+ waste=o&&o.wastage?o.wastage.slice():[];noWaste=!!(o&&o.noWaste);renderWaste();
+ calcClosing();renderClosingHistory()}
+function submitClosing(){const c=closingData();
+ if(!c.netLL&&!c.netUSD){alert("7ot net sales awwal.");return}
+ if(!c.wastage.length&&!c.noWaste&&!confirm("Ma sajjalt wastage. Eza fi food aw drinks nramo, zidoun awwal. Submit bala wastage?"))return;
+ if((c.far2USD||c.far2LL)&&!confirm("Fi far2 drawer: "+fmtUSD(c.far2USD)+" / "+fmtLL(c.far2LL)+". Submit heik?"))return;
+ const d=db();d.closings=d.closings||[];
+ let o=d.closings.find(x=>x.branch===branch&&x.date===c.date&&x.status==="draft");
+ if(!o){o={id:Date.now(),no:"CLS-"+(1001+d.closings.length)};d.closings.push(o)}
+ Object.assign(o,c);o.status="submitted";o.submittedAt=today();saveDb(d);
+ toast("Closing submitted");
+ sync({action:"closing",branch:o.branch,date:o.date,by:o.who,ref:o.no,note:o.note,
+  sales:{adt:o.adt,netLbp:o.netLL,netUsd:o.netUSD,cashLbp:o.cashLL,cashUsd:o.cashUSD,creditLbp:o.creditLL,creditUsd:o.creditUSD,totersLbp:o.toters,totersUsd:o.totersUSD,noknokLbp:o.noknok,noknokUsd:o.noknokUSD,rate:o.rate},
+  drawer:{floatLbp:o.floatLL,floatUsd:o.floatUSD,expectedLbp:o.expectedLL,expectedUsd:o.expectedUSD,countedLbp:o.countLL,countedUsd:o.countUSD},
+  exchange:{usdOut:o.exUsdOut,lbpIn:o.exLLIn,lbpOut:o.exLLOut,usdIn:o.exUsdIn},
+  petty:(o.pettyLL||o.pettyUSD)?[{supplier:"Petty cash",description:o.pettyNote||"",lbp:o.pettyLL,usd:o.pettyUSD}]:[],
+  wastage:(o.wastage||[]).map(w=>({category:w.cat,item:w.name,qty:w.q,reason:w.reason,note:w.note}))});
+ wa(closingTextOf(o));renderAll()}
+function deleteClosing(id){const d=db();const o=(d.closings||[]).find(x=>x.id===id);if(!o)return;
+ if(o.status==="submitted"){if(role!=="admin"){alert("Admin bass.");return}
+  if(prompt("Ekteb DELETE la t2akked:")!=="DELETE")return}
+ else if(!confirm("Temsa7 el closing draft?"))return;
+ d.closings=d.closings.filter(x=>x.id!==id);saveDb(d);loadClosingDraft();renderAll();toast("Nmasa7")}
+function renderClosingHistory(){if(!$("cHistory"))return;const d=db();
+ const list=(d.closings||[]).filter(c=>role==="admin"||c.branch===branch).slice().reverse();
+ $("cHistory").innerHTML=list.length?list.map(c=>{
+  const f=c.far2USD||c.far2LL;
+  return '<div class="obox"><b>'+c.no+'</b> '+esc(c.branch)+' <span class="pill '+(c.status==="submitted"?"received":"submitted")+'">'+
+  (c.status==="submitted"?"Submitted":"Draft")+'</span>'+(f?' <span class="pill diff">FAR2 drawer</span>':"")+
+  '<div class="small">'+esc(c.date)+' - '+esc(c.who||"")+'<br>Net '+fmtLL(c.netLL)+(c.netUSD?" + "+fmtUSD(c.netUSD):"")+
+  ' | ADT '+(c.adt||0)+' | Credit '+fmtUSD(c.creditUSD)+' | Toters '+fmtLL(c.toters)+' | NokNok '+fmtLL(c.noknok)+
+  '<br>Cash on hand '+fmtUSD(c.countUSD)+' + '+fmtLL(c.countLL)+
+  ' | Petty '+fmtUSD(c.pettyUSD)+' + '+fmtLL(c.pettyLL)+'<br>Wastage: '+((c.wastage&&c.wastage.length)?esc(wasteSummary(c.wastage)):(c.noWaste?'ma fi wastage':'ma tsajjal'))+'</div>'+
+  '<div class="rowbtns"><button class="btn ghost" onclick="wa(closingTextOf(db().closings.find(x=>x.id==='+c.id+')))">WhatsApp</button>'+
+  '<button class="btn ghost" onclick="deleteClosing('+c.id+')">Delete'+(c.status==="submitted"?" (admin)":" draft")+'</button></div></div>'}).join("")
+  :'<p class="small">Ma fi closing ba3d.</p>'}
+
+function renderHome(){const d=db();
+ const awaiting=d.orders.filter(o=>o.status==="submitted"&&(role==="admin"||o.branch===branch)).length;
+ const transit=d.transfers.filter(t=>t.status==="transit"&&(role==="admin"||t.to===branch)).length;
+ const h=new Date().getHours();
+ $("hello").innerHTML="<b>Meetup Ops</b><br>"+(h<12?"Sabah el kheir":h<18?"Nharak sa3id":"Masa el kheir")+
+  ", "+esc(branch)+". Shu baddak ta3mel halla2?";
+ const task=(v,t,s,n)=>'<button class="task" onclick="show(\''+v+'\')"><span>'+t+'<small>'+s+'</small></span>'+(n?'<span class="n">'+n+'</span>':"")+'</button>';
+ $("tasks").innerHTML=
+  task("order","Order","Pastry, milk, coffee, packaging")+
+  task("checklist","Checklist","Opening / closing")+
+  task("transfer","Transfer","Men Kaslik la el branches",transit)+
+  task("receiving","Receiving","Wosol? Confirm el quantity",awaiting+transit)+
+  task("closing","Closing el leil","Sales, drawer, petty cash, wastage food + drinks")+task("my","My orders","Draft, submitted, received")+
+  (role==="admin"?task("dash","Dashboard","George summary, alerts, analysis"):"")}
+function renderAll(){
+ $("branches").innerHTML=BRANCHES.map(b=>'<button class="'+(b===branch?"on":"")+'" onclick="setBranch(\''+b+'\')">'+b+"</button>").join("");
+ $("role-staff").classList.toggle("on",role==="staff");
+ $("role-admin").classList.toggle("on",role==="admin");
+ $("nav-dash").style.display=role==="admin"?"":"none";
+ const cats=["",...new Set(ITEMS.map(i=>i.cat))];
+ $("cats").innerHTML=cats.map(c=>'<button class="'+(c===cat?"on":"")+'" onclick="cat=\''+c+'\';renderAll()">'+(c||"Kel shi")+"</button>").join("");
+ $("tDest").innerHTML=["Dekwaneh","Jounieh"].map(b=>'<button class="'+(b===tTo?"on":"")+'" onclick="tTo=\''+b+'\';renderAll()">'+b+"</button>").join("");
+ renderHome();renderItems();renderPreview();renderCheck();renderTransferItems();
+ renderTransfers();renderReceiving();renderWaste();renderClosingHistory();calcClosing();renderMy();if(role==="admin")renderDash()}
+$("cDate").value=today();loadDraft();loadClosingDraft();renderAll();show("home");flushQueue();
+</script></body></html>

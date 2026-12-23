@@ -1,1 +1,30 @@
-# meetup-ops
+# Meetup Ops
+
+WhatsApp style operations for Meetup Coffee Shop branches: Kaslik, Dekwaneh, Jounieh.
+Lebanese b a7rof English, technical words in English. Simple first.
+
+## Shu fi
+- Order: 88 real items, category, search, paste WhatsApp order, save draft, submit la George, repeat weekly
+- Checklist: opening + closing, simplified
+- Transfer: Kaslik la Dekwaneh / Jounieh, in transit, receiving confirm, far2 alert
+- Receiving: received quantity per item, far2 WhatsApp
+- Closing el leil: net sales, ADT, average ticket, cash / credit / Toters / NokNok, petty cash paid,
+  exchange USD to LBP and LBP to USD, opening float, expected drawer, cash on hand, far2 drawer,
+  wastage food + drinks with reason
+- Dashboard (George / Michel / Elias): George summary by supplier, alerts, consolidation day / week / month
+
+## Sheets, kel branch lahalo
+Kel branch 3ando workbook: Kaslik Petty Cash 2027, Dekwaneh Petty Cash 2027, Jounieh Petty Cash 2027.
+Tabs: ADT & Sales, Cash Flow, Petty Cash, Closing Drawer, Wastage, Orders, Transfers, Checklists, Analysis, Config, Audit Log.
+El app byemla el sheets. George ma byerja3 byektoub manual.
+Cash Flow nafs el flow el manual: REF, Date, Type, Supplier, Description, In/Out LBP, In/Out USD, Balance.
+Test 24 to 31 Dec 2026, rows marked TEST. Live from 1 Jan 2027, rows marked LIVE.
+Manual sheets byedallo la el moukarane bel test period, ma byetghayyar fiyon shi.
+
+## Backend
+backend/Code.gs is a Google Apps Script web app. Deploy it once, paste the /exec URL in config.js.
+Staff codes live in each workbook Config tab, never in this repo.
+Blank codes = test mode. George sets codes before live.
+
+## Hosting
+GitHub Pages from this repo, main branch, root. Staff open the link from WhatsApp, no install.
