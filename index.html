@@ -265,7 +265,10 @@ nav button.on{background:var(--green);color:#fff8ea}
 
 <section id="view-dash" class="hidden">
  <div class="card"><h2>Dashboard</h2><div class="stats" id="dashStats"></div>
-  <div id="dashAlerts"></div></div>
+  <div id="dashAlerts"></div>
+  <p class="small" id="dashSource">El closing w el checklists byet2aro men el sheets, mish bass men hayda el telephone.</p>
+  <div class="rowbtns"><button class="btn ghost" onclick="fetchDash(true)">Refresh men el sheets</button></div>
+  <p class="small"><b>Adjustment:</b> ekbos <b>Adjustment / correction</b> 7ad ayya closing ta7t, w byefta7 el correction met3abbi lahalo. Bass la George / Elie / Michel bel admin code.</p></div>
  <div class="card"><h2>George summary, by supplier</h2><pre id="georgeSum">Ma fi submitted orders.</pre>
   <div class="rowbtns"><button class="btn wa" onclick="wa(document.getElementById('georgeSum').textContent)">WhatsApp</button>
   <button class="btn ghost" onclick="exportCSV()">Export CSV</button></div></div>
@@ -617,21 +620,46 @@ function renderTransfers(){const d=db();
   ||'<p class="small">Ma fi transfers ba3d.</p>'}
 
 // dashboard
+let dashRemote=null,dashRemoteAt=0,dashLoading=false;
+function fetchDash(force){
+ if(dashLoading||role!=="admin")return;
+ if(!force&&dashRemote&&Date.now()-dashRemoteAt<30000)return;
+ const url=(window.MEETUP_OPS_API||"").trim();if(!url)return;
+ dashLoading=true;
+ fetch(url+"?action=dashboard&date="+encodeURIComponent(today()))
+ .then(r=>r.json()).then(r=>{
+  if(r&&r.ok&&r.branches){dashRemote=r;dashRemoteAt=Date.now();
+   if($("dashSource"))$("dashSource").textContent="Men el sheets, a5er refresh "+new Date().toLocaleTimeString()+". El closing el nba3at men telephone el branch byebayyen hon.";}
+  else if($("dashSource"))$("dashSource").textContent="El dashboard ba3do 3am ye2ra men hayda el telephone bass. La ye2ra men el sheets, lazim redeploy lal Code.gs el jdid (New version, nafs el link).";
+ })
+ .catch(()=>{if($("dashSource"))$("dashSource").textContent="Ma wsoulna lal sheets halla2, el dashboard 3am yfarje data hayda el telephone bass.";})
+ .finally(()=>{dashLoading=false;if(role==="admin")renderDash()})}
+function dashAdjust(branchName,date,ref,countUSD,countLL){
+ if(role!=="admin"){alert("Adjustment bass la George / Elie / Michel, bel admin code.");return}
+ if(branchName!==branch)setBranch(branchName);
+ show("closing");
+ editingClosingId=null;
+ $("corr_date").value=date||today();$("corr_ref").value=ref||"";
+ $("corr_countUSD").value=countUSD||"";$("corr_countLL").value=countLL||"";
+ $("corr_reason").value="";$("corr_adminCode").value="";
+ setTimeout(()=>$("corrCard").scrollIntoView({behavior:"smooth"}),50);
+ toast("7ot el cash on hand el mazbout, el sabab w el admin code")}
 function setPeriod(p,el){period=p;renderDash()}
 function periodKey(date){if(period==="month")return date.slice(0,7);
  if(period==="week"){const d=new Date(date);d.setDate(d.getDate()-((d.getDay()+6)%7));return "week "+d.toISOString().slice(0,10)}
  return date}
-function renderDash(){const d=db();
+function renderDash(){const d=db();fetchDash(false);
  const awaiting=d.orders.filter(o=>o.status==="submitted").length;
  const transit=d.transfers.filter(t=>t.status==="transit");
  const late=transit.filter(t=>Date.now()-t.id>86400000).length;
  const diffs=[...d.orders,...d.transfers].filter(o=>o.items.some(x=>x.received!==null&&x.received!==x.q)).length;
  const ckToday=d.checks.filter(c=>c.date===today());
+ const ckCount=dashRemote?BRANCHES.reduce((sum,b)=>sum+["opening","closing"].filter(t=>dashRemote.branches[b]&&dashRemote.branches[b].checklists[t]).length,0):ckToday.length;
  $("dashStats").innerHTML=
   '<div class="stat"><b>'+d.orders.filter(o=>o.date===today()&&o.status!=="draft").length+'</b><span>Orders el yom</span></div>'+
   '<div class="stat"><b>'+awaiting+'</b><span>Awaiting delivery</span></div>'+
   '<div class="stat"><b>'+transit.length+'</b><span>Transfers in transit</span></div>'+
-  '<div class="stat"><b>'+ckToday.length+'/6</b><span>Checklists el yom (3 branches x opening/closing)</span></div>';
+  '<div class="stat"><b>'+ckCount+'/6</b><span>Checklists el yom (3 branches x opening/closing)</span></div>';
  $("dashAlerts").innerHTML=(late?'<p><span class="pill diff">ALERT</span> '+late+' transfer +24h ma t2akkad, la Michel + George.</p>':"")+
   (diffs?'<p><span class="pill diff">FAR2</span> '+diffs+' order/transfer fi far2 receiving.</p>':"");
  // George summary by supplier
@@ -653,7 +681,21 @@ function renderDash(){const d=db();
   Object.keys(rows).sort().reverse().map(k=>{const[a,b]=k.split("|"),r=rows[k];
    return "<tr><td>"+a+"</td><td>"+b+"</td><td>"+r.orders+"</td><td>"+r.q+"</td><td>"+r.recv+"</td><td>"+r.diff+"</td></tr>"}).join("")+"</table>";
  const clToday=(d.closings||[]).filter(c=>c.date===today()&&c.status==="submitted");
- $("dashClosing").innerHTML=BRANCHES.map(b=>{const c=clToday.find(x=>x.branch===b);
+ $("dashClosing").innerHTML=BRANCHES.map(b=>{
+  const r=dashRemote&&dashRemote.branches[b]&&dashRemote.branches[b].closing;
+  if(r){
+   const f=r.far2Usd||r.far2Lbp;
+   return "<p><b>"+b+"</b> "+esc(r.ref||"")+" - "+esc(r.by||"")+"<br>Net "+fmtLL(r.netLbp)+(r.netUsd?" + "+fmtUSD(r.netUsd):"")+
+    " | ADT "+(r.adt||0)+" | Credit "+fmtUSD(r.creditUsd)+(r.creditLbp?" + "+fmtLL(r.creditLbp):"")+
+    " | Toters "+fmtLL(r.totersLbp)+" | NokNok "+fmtLL(r.noknokLbp)+
+    "<br>Cash on hand "+fmtUSD(r.countedUsd)+" + "+fmtLL(r.countedLbp)+
+    " | Expected "+fmtUSD(r.expectedUsd)+" + "+fmtLL(r.expectedLbp)+
+    " | Far2 "+fmtUSD(r.far2Usd)+" / "+fmtLL(r.far2Lbp)+
+    " | Wastage: "+(r.wastageLines?r.wastageLines+" lines, "+fmtLL(r.wastageLbp)+(r.wastageUsd?" + "+fmtUSD(r.wastageUsd):""):"ma fi / ma tsajjal")+
+    (r.note?"<br>Note: "+esc(r.note):"")+
+    (f?' <span class="pill diff">FAR2 drawer</span>':' <span class="pill received">Drawer mazbout</span>')+
+    '</p><div class="rowbtns"><button class="btn orange" onclick="dashAdjust(\''+b+'\',\''+esc(r.date)+'\',\''+esc(r.ref)+'\','+(r.countedUsd||0)+','+(r.countedLbp||0)+')">Adjustment / correction (admin)</button></div>'}
+  const c=clToday.find(x=>x.branch===b);
   if(!c)return "<p>"+b+': <span class="pill diff">ma n3amal ba3d</span></p>';
   const f=c.far2USD||c.far2LL;
   return "<p><b>"+b+"</b> Net "+fmtLL(c.netLL)+(c.netUSD?" + "+fmtUSD(c.netUSD):"")+
@@ -661,8 +703,11 @@ function renderDash(){const d=db();
    " | Toters "+fmtLL(c.toters)+" | NokNok "+fmtLL(c.noknok)+
    " | Cash on hand "+fmtUSD(c.countUSD)+" + "+fmtLL(c.countLL)+
    " | Wastage: "+((c.wastage&&c.wastage.length)?esc(wasteSummary(c.wastage)):(c.noWaste?"ma fi":"ma tsajjal"))+
-   (f?' <span class="pill diff">FAR2 drawer</span>':' <span class="pill received">Drawer mazbout</span>')+"</p>"}).join("");
+   (f?' <span class="pill diff">FAR2 drawer</span>':' <span class="pill received">Drawer mazbout</span>')+
+   '</p><div class="rowbtns"><button class="btn orange" onclick="dashAdjust(\''+b+'\',\''+esc(c.date)+'\',\''+esc(c.no||"")+'\','+(c.countUSD||0)+','+(c.countLL||0)+')">Adjustment / correction (admin)</button></div>'}).join("");
  $("dashCheck").innerHTML=BRANCHES.map(b=>["opening","closing"].map(t=>{
+  const r=dashRemote&&dashRemote.branches[b]&&dashRemote.branches[b].checklists[t];
+  if(r)return "<p>"+b+" "+t+': <span class="pill received">'+r.done+"/"+r.total+" - "+esc(r.by||"")+"</span></p>";
   const c=ckToday.find(x=>x.branch===b&&x.type===t);
   return "<p>"+b+" "+t+": "+(c?'<span class="pill received">'+c.done+"/"+c.total+" - "+esc(c.who)+"</span>":'<span class="pill diff">ma n3amal ba3d</span>')+"</p>"}).join("")).join("")}
 function exportCSV(){const d=db();let csv="type,no,branch,status,date,item,supplier,ordered,received,far2,unitLbp,unitUsd,valueLbp,valueUsd\n";

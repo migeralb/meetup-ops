@@ -8,7 +8,65 @@ var SHEETS = {
 };
 var LIVE_FROM = '2027-01-01'; // rows before this date are marked TEST
 
-function doGet(e){ return out({ok:true, service:'meetup-ops', branches:Object.keys(SHEETS)}); }
+function doGet(e){
+  e=e||{}; var q=e.parameter||{};
+  if(q.action==='dashboard') return out(dashboard(q.date||''));
+  return out({ok:true, service:'meetup-ops', branches:Object.keys(SHEETS)});
+}
+function dateStrOf(ss,v){
+  var tz=ss.getSpreadsheetTimeZone()||'Asia/Beirut';
+  return (v instanceof Date)?Utilities.formatDate(v,tz,'yyyy-MM-dd'):String(v||'').slice(0,10);
+}
+function dashboard(date){
+  // Read-only summary for the admin dashboard: latest closing + checklists
+  // per branch for one date, straight from the 3 branch workbooks, so a
+  // closing submitted from a branch phone shows on George/Elie/Michel screens.
+  if(!date) date=Utilities.formatDate(new Date(),'Asia/Beirut','yyyy-MM-dd');
+  var result={ok:true,action:'dashboard',date:date,branches:{}};
+  Object.keys(SHEETS).forEach(function(branch){
+    var ss=SpreadsheetApp.openById(SHEETS[branch]);
+    var entry={closing:null,checklists:{}};
+    var sales=tab(ss,'ADT & Sales').getDataRange().getValues(), sRow=null;
+    for(var i=sales.length-1;i>=1;i--){
+      if(dateStrOf(ss,sales[i][0])===date){ sRow=sales[i]; break; }
+    }
+    if(sRow){
+      var ref=String(sRow[18]||'');
+      var drawer=tab(ss,'Closing Drawer').getDataRange().getValues(), dRow=null;
+      for(var j=drawer.length-1;j>=1;j--){
+        if((ref&&String(drawer[j][18])===ref)||dateStrOf(ss,drawer[j][0])===date){ dRow=drawer[j]; break; }
+      }
+      var waste=tab(ss,'Wastage').getDataRange().getValues(), wLines=0,wL=0,wU=0;
+      for(var k=1;k<waste.length;k++){
+        if(ref&&String(waste[k][12])===ref){ wLines++; wL+=n(waste[k][9]); wU+=n(waste[k][10]); }
+      }
+      entry.closing={
+        date:date,branch:branch,ref:ref,by:String(sRow[15]||''),status:String(sRow[17]||''),
+        adt:n(sRow[2]),netLbp:n(sRow[3]),netUsd:n(sRow[4]),cashLbp:n(sRow[6]),cashUsd:n(sRow[7]),
+        creditLbp:n(sRow[8]),creditUsd:n(sRow[9]),totersLbp:n(sRow[10]),totersUsd:n(sRow[11]),
+        noknokLbp:n(sRow[12]),noknokUsd:n(sRow[13]),
+        expectedLbp:dRow?n(dRow[4]):0,expectedUsd:dRow?n(dRow[5]):0,
+        countedLbp:dRow?n(dRow[6]):0,countedUsd:dRow?n(dRow[7]):0,
+        far2Lbp:dRow?n(dRow[8]):0,far2Usd:dRow?n(dRow[9]):0,
+        note:dRow?String(dRow[14]||''):'',
+        wastageLines:wLines,wastageLbp:wL,wastageUsd:wU
+      };
+    }
+    var checks=tab(ss,'Checklists').getDataRange().getValues(), groups={};
+    for(var c=1;c<checks.length;c++){
+      if(dateStrOf(ss,checks[c][0])!==date) continue;
+      var type=String(checks[c][2]||''), cref=String(checks[c][8]||'');
+      // keep only the latest submission per type
+      if(!groups[type]||groups[type].ref!==cref) groups[type]={ref:cref,done:0,total:0,by:String(checks[c][6]||'')};
+      groups[type].total++;
+      if(String(checks[c][4]).toUpperCase()==='YES') groups[type].done++;
+      groups[type].by=String(checks[c][6]||groups[type].by);
+    }
+    entry.checklists=groups;
+    result.branches[branch]=entry;
+  });
+  return result;
+}
 function doPost(e){
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try{

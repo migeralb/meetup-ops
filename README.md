@@ -13,7 +13,7 @@ Lebanese b a7rof English, technical words in English. Simple first.
   exchange USD to LBP and LBP to USD, opening float, expected drawer, cash on hand, far2 drawer,
   wastage food + drinks with reason and Omega value
 - Correction (admin bass, George / Elie / Michel): closing submitted fina yet3addal el cash on hand men Closing > Correction aw Edit bel history, bass bel role George / Elie / Michel w bel Admin Code. Staff ma byshouf el correction card wala el Edit button, w el backend byerfod el staff code w ayya esm ghayr George / Elie / Michel. El admin code ma byensafaz 3al telephone w ma byrou7 offline queue. El sheet byet7addas 3a nafs el row bass ba3d ma el backend y2akked el code, w el Audit Log byesajjel el adim w el jdid w el sabab. Lazim Admin Code n7at bel Config tab la kel branch workbook (nafs el code la el 3 branches ahsan), w deploy jdid lal Code.gs.
-- Dashboard (George / Elie / Michel): George summary by supplier, alerts, consolidation day / week / month
+- Dashboard (George / Elie / Michel): George summary by supplier, alerts, consolidation day / week / month. Closing sales el yom w Checklists el yom byet2aro men el 3 branch sheets (backend ?action=dashboard), fa el closing el nba3at men telephone el branch byebayyen 3a ayya screen admin, mish bass 3al telephone el nba3at menno. Kel closing bel dashboard 7addo button Adjustment / correction (admin) byefta7 el correction met3abbi bel branch, date, ref w cash on hand. Baddo redeploy lal Code.gs (New version, nafs el /exec link) ta el dashboard ye2ra men el sheets.
 
 ## Sheets, kel branch lahalo
 Kel branch 3ando workbook: Kaslik Petty Cash 2027, Dekwaneh Petty Cash 2027, Jounieh Petty Cash 2027.
