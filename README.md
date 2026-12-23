@@ -33,7 +33,7 @@ GitHub Pages from this repo, main branch, root. Staff open the link from WhatsAp
 ## WhatsApp reminders (23 Dec 2026)
 - Icon: real stacked Meetup logo + OPS pill (ops-icon.svg, manifest.webmanifest). Esm el icon 3al telephone: Meetup Ops.
   Ma fi Home Screen card bel app, Elias by2oul lal staff verbally kif yzeedo 3al Home Screen.
-- Reminders card 3al Home, admin bass (George / Michel / Elias), staff ma byshoufa:
+- Reminders card 3al Home, bayyen la el kel (staff w admin):
   opening checklist 08:00, order 16:00, closing checklist 21:30, closing sales 22:00.
   El aw2at byetghayyaro hon w byensafazo 3al telephone. Kel reminder 3ando WhatsApp button byeb3at
   message ma3 deep link la el branch + el task deghre. Done / due bayyen 7asab shu n3amal el yom.

@@ -86,7 +86,7 @@ nav button.on{background:var(--green);color:#fff8ea}
 <section id="view-home">
  <div class="bubble" id="hello"></div>
  <div id="tasks"></div>
- <div class="card noprint hidden" id="remindersCard"><h2>WhatsApp reminders</h2>
+ <div class="card noprint"><h2>WhatsApp reminders</h2>
   <p class="small">El aw2at la el branch el mokhtar fo2. George fina yghayyeron hon, byensafazo 3a hayda el telephone. Ekbos <b>WhatsApp</b> 7ad kel task la teb3at reminder ma3 link el task deghre, w ekhtar el branch group.</p>
   <div id="remList"></div>
   <button class="btn wa" onclick="wa(remindersText())">Eb3at kel el reminders 3al WhatsApp</button>
@@ -788,7 +788,7 @@ function renderClosingHistory(){if(!$("cHistory"))return;const d=db();
   :'<p class="small">Ma fi closing ba3d.</p>'}
 
 
-// ---- WhatsApp reminders (admin only: George / Michel / Elias) ----
+// ---- WhatsApp reminders ----
 const REMINDERS=[
  {id:"opening",title:"Opening checklist",view:"checklist",check:"opening",def:"08:00",msg:"Opening checklist"},
  {id:"order",title:"Order la George",view:"order",def:"16:00",msg:"Order el yom (pastry, milk, coffee, packaging)"},
@@ -807,8 +807,6 @@ function taskLink(r){return location.origin+location.pathname+"?branch="+encodeU
 function reminderText(r){return "Reminder Meetup Ops - "+branch+"\n"+r.msg+" - el wa2t "+remTimes()[r.id]+"\nEftah w kammel hon:\n"+taskLink(r)}
 function remindersText(){return "WhatsApp reminders Meetup Ops - "+branch+"\n"+REMINDERS.map(r=>remTimes()[r.id]+"  "+r.title+(remDone(r.id)?"  (done el yom)":"")).join("\n")+"\n\nKel task b link-o men el app: "+location.origin+location.pathname}
 function renderReminders(){const el=$("remList");if(!el)return;const t=remTimes();
- const rc=$("remindersCard");if(rc)rc.classList.toggle("hidden",role!=="admin");
- if(role!=="admin"){el.innerHTML="";return}
  el.innerHTML=REMINDERS.map(r=>{const done=remDone(r.id),due=remDue(r.id);
   return '<div class="remrow'+(done?" done":due?" due":"")+'"><div class="nm"><b>'+esc(r.title)+'</b><span>'+
    (done?"Done el yom":due?"Wa2to eja, ba3d ma nkammal":"El yom, "+esc(branch))+'</span></div>'+
