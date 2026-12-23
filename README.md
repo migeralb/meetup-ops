@@ -29,3 +29,12 @@ Blank codes = test mode. George sets codes before live.
 
 ## Hosting
 GitHub Pages from this repo, main branch, root. Staff open the link from WhatsApp, no install.
+
+## Home Screen + WhatsApp reminders (23 Dec 2026)
+- Icon: real stacked Meetup logo + OPS pill (ops-icon.svg, manifest.webmanifest). Esm el icon 3al telephone: Meetup Ops.
+- Staff: Home > Zid 3al Home Screen. iPhone: Share > Add to Home Screen > Add. Android: button aw Install app.
+- Reminders card 3al Home: opening checklist 08:00, order 16:00, closing checklist 21:30, closing sales 22:00.
+  El aw2at byetghayyaro hon w byensafazo 3al telephone. Kel reminder 3ando WhatsApp button byeb3at
+  message ma3 deep link la el branch + el task deghre. Done / due bayyen 7asab shu n3amal el yom.
+- Automatic WhatsApp bala ma hada yekbos shi baddo WhatsApp Business number rasme + Meta approved
+  templates + staff numbers + scheduler. El card el halla2 one tap la el branch group.

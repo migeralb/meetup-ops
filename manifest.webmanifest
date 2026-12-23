@@ -1,0 +1,30 @@
+{
+ "name": "Meetup Ops",
+ "short_name": "Meetup Ops",
+ "description": "Meetup branches: order, checklist, transfer, receiving, closing.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f7f1e5",
+ "theme_color": "#164923",
+ "icons": [
+  {
+   "src": "ops-icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "https://lh3.googleusercontent.com/d/1gzSQtCzXAE5pEqZ9Fp-Krl2LrhToPivx=w192",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "https://lh3.googleusercontent.com/d/1gzSQtCzXAE5pEqZ9Fp-Krl2LrhToPivx=w512",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
